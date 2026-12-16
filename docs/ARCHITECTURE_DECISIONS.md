@@ -1,7 +1,7 @@
 # Labo PPA — Architecture Decision Records
 
 Status values: **Proposed** (awaiting your approval), **Accepted**, **Superseded**.
-All entries below are **Proposed** until the planning review is approved.
+All entries below were **Accepted** on 2026-12-16 when the plan was approved.
 
 ---
 
@@ -38,7 +38,7 @@ All entries below are **Proposed** until the planning review is approved.
 - **Decision**: flat columns on `jobs`.
 - **Consequences**: simple queries; a child table would only be justified if one arch could have several prostheses (not observed).
 
-## ADR-008 — Archive instead of delete (pending Q1)
+## ADR-008 — Archive instead of delete (Q1: archive only)
 - **Context**: prototype deletes dossiers permanently and loses their history; instructions require archiving and never losing history.
 - **Decision**: `archived_at`; no delete API for jobs, team members or types; team members and types use `is_active`.
 - **Consequences**: data grows forever (acceptable: ~1 KB per dossier). A future "purge" would need an explicit decision.

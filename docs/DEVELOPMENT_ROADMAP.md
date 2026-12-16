@@ -18,7 +18,7 @@ The first usable release (internal MSIX build, end of Phase 6) contains:
 | Operator selection recorded in history | Prototype §6.1 |
 | Basic dashboard: counts by status, overdue, rework, recent dossiers, upcoming deliveries, workload per prosthetist | Instructions §6 |
 | JSON backup (manual + automatic daily copy), restore with preview, merge or replace, safety copy | Prototype §9 |
-| **Import of the prototype's JSON backups** (legacy format) so existing data is not lost | Prototype §5, §9 (pending Q2) |
+| **Import of the prototype's JSON backups** (legacy format) so existing data is not lost | Prototype §5, §9 |
 | Settings: operator, backup folder, database info, version | Instructions §6 |
 
 Not in the MVP (later phases): full statistics page, Excel/CSV import, Excel export, PDF/print, dark mode, final signed release. **Never in V1**: synchronization, multi-computer, any network feature.
@@ -96,7 +96,7 @@ Not in the MVP (later phases): full statistics page, Excel/CSV import, Excel exp
 - **Objective**: port the prototype's tolerant import with safe transactions.
 - **Tasks**: IMP-01 … IMP-05.
 - **Dependencies**: Phases 3 and 5 (safety backup).
-- **Deliverables**: XLSX and CSV parsing, header detection with aliases, plan with three modes (pending Q9), preview, single-transaction apply, undo (restore of the pre-import safety copy), template download.
+- **Deliverables**: XLSX and CSV parsing, header detection with aliases, plan with three modes (Q9: kept, with safety backup), preview, single-transaction apply, undo (restore of the pre-import safety copy), template download.
 - **Acceptance criteria**: prototype fixtures produce the same plan as the prototype; any error rolls back completely; duplicates in file rejected.
 
 ## Phase 9 — Export, PDF and printing

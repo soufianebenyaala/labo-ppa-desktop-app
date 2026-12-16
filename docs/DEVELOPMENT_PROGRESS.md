@@ -4,7 +4,7 @@ _Last updated: 2026-12-16_
 
 ## Current phase
 
-**Planning review** — analysis and planning documents written; waiting for approval before Phase 0 (project setup). No Flutter code exists yet.
+**Phase 0 — Project setup** (plan approved 2026-12-16).
 
 ## Task board
 
@@ -19,7 +19,7 @@ _Last updated: 2026-12-16_
 - [ ] _none_
 
 ### BLOCKED
-- [ ] All implementation tasks — **blocked on your approval of the plan** and on answers to the open questions below (Q1 and Q2 first).
+- [ ] _none_
 
 ### TODO (next up, in order)
 - [ ] SET-01 — Create the Flutter Windows project
@@ -35,22 +35,24 @@ The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 **SET-01 — Create the Flutter Windows project**, once the plan is approved. Needs one input: the organisation/company identifier (e.g. `com.<lab>.labo_ppa`), which also determines the Windows app-data folder name.
 
-## Open questions (from PROTOTYPE_ANALYSIS.md §12)
+## Resolved questions (defaults approved 2026-12-16)
 
-| ID | Question | Blocks |
+You approved the plan ("auto approve") and asked me to go ahead with the recommended defaults. Each one keeps the prototype's behaviour unless the project rules require a change, and any of them can be revisited.
+
+| ID | Decision | Affects |
 |---|---|---|
-| Q1 | Archive only, or also permanent delete? | JOB-08 |
-| Q2 | Must existing prototype data be imported on day one? | BAK-07 priority |
-| Q3 | Rework reason mandatory? | JOB-04 |
-| Q4 | Who can be the operator (practitioners too)? Free-text name? | SET-08 |
-| Q5 | Restrict status transitions? Auto status change on rework? | JOB-04 |
-| Q6 | Delivery before reception allowed? Record actual delivery date? | JOB-04, schema |
-| Q7 | Practitioner and prosthetist mandatory? | JOB-04 |
-| Q8 | Export the filtered list too? | EXP-03 |
-| Q9 | Keep "replace all" mode in Excel import? | IMP-03 |
-| Q10 | Number format: global `PPA-NNNN` or per year? | JOB-01 |
-| Q11 | Statistics date range based on reception date? | STAT-03 |
-| Q12 | Dark mode in V1? | SET-05 |
+| Q1 | **Archive only**, no permanent delete in V1 | JOB-08 |
+| Q2 | Import of prototype JSON backups is **in the MVP** | BAK-07 |
+| Q3 | Rework reason **optional**, as in the prototype ("sans motif") | JOB-04 |
+| Q4 | Operator = Chef de laboratoire + any **active** team member, as in the prototype | SET-08 |
+| Q5 | Status transitions **unrestricted**; flagging rework does not change status | JOB-04 |
+| Q6 | Delivery before reception **allowed** (as prototype); "Terminé" = delivered; no separate delivery date in V1 | JOB-04 |
+| Q7 | Practitioner and prosthetist **optional**, as in the prototype | JOB-04 |
+| Q8 | Export scope: all or one practitioner (as prototype) | EXP-03 |
+| Q9 | Keep "replace all" import mode, with an automatic safety backup and explicit confirmation | IMP-03 |
+| Q10 | Global `PPA-NNNN` numbering | JOB-01 |
+| Q11 | Statistics date range uses the reception date | STAT-03 |
+| Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
 ## Checks performed for the planning step
 

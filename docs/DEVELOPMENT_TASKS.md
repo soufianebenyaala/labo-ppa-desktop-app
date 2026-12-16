@@ -211,7 +211,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Testing**: repository tests on in-memory DB, incl. rollback and filters.
 
 ### JOB-04 — Create and update use cases · P0 · MVP
-- **Description**: validation: number required and unique; patient required; at least one type; teeth 0–16 and forced to 0 without type; reception date required; delivery default = reception + configured days (7); practitioner/prosthetist must be active **for new assignments** (existing inactive assignment may stay); rework reason rule per Q3; history built via JOB-02 with the current operator.
+- **Description**: validation: number required and unique; patient required; at least one type; teeth 0–16 and forced to 0 without type; reception date required; delivery default = reception + configured days (7); practitioner/prosthetist must be active **for new assignments** (existing inactive assignment may stay); rework reason optional (Q3); history built via JOB-02 with the current operator.
 - **Dependencies**: JOB-02, JOB-03, SET-08.
 - **Files**: `f/jobs/domain/usecases/create_job.dart`, `update_job.dart`, `get_next_dossier_number.dart`.
 - **Acceptance**: every prototype validation in analysis §8 enforced, plus uniqueness.
@@ -239,7 +239,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Testing**: `JobDetailsCubit` tests.
 
 ### JOB-08 — Archive and unarchive · P0 · MVP
-- **Description**: replaces prototype deletion (pending Q1). Confirmation dialog; sets `archived_at`; history `archived`/`unarchived`. Archived dossiers excluded from list, dashboard and default statistics, visible with the archive filter and in history.
+- **Description**: replaces prototype deletion (Q1: archive only). Confirmation dialog; sets `archived_at`; history `archived`/`unarchived`. Archived dossiers excluded from list, dashboard and default statistics, visible with the archive filter and in history.
 - **Dependencies**: JOB-03.
 - **Files**: `f/jobs/domain/usecases/archive_job.dart`, `unarchive_job.dart`, presentation.
 - **Acceptance**: no code path deletes a dossier.
@@ -433,7 +433,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: merge preview counts equal applied counts.
 - **Testing**: unit tests replicating prototype merge cases.
 
-### BAK-07 — Legacy prototype data import · P0 · MVP (pending Q2)
+### BAK-07 — Legacy prototype data import · P0 · MVP
 - **Description**: map the prototype JSON (`team`, `jobs`, `types`, `n`, `user`, `bk`) through a port of `fill()`/`mig()`: legacy statuses, single `type` field, missing dates, `resp` role removal; new UUIDs with `legacy_id`; duplicate or empty numbers renumbered with `previous_dossier_number`; log entries imported as `legacy` history with original timestamp/author/text; types used by dossiers but missing from the list created as inactive. Available on an empty database (replace) or as merge.
 - **Dependencies**: BAK-04, BAK-05, BAK-06.
 - **Files**: `f/backup/data/legacy/prototype_backup_mapper.dart`.
