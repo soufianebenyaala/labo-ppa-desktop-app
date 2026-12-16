@@ -1,0 +1,90 @@
+# Labo PPA — Architecture Decision Records
+
+Status values: **Proposed** (awaiting your approval), **Accepted**, **Superseded**.
+All entries below are **Proposed** until the planning review is approved.
+
+---
+
+## ADR-001 — Local-only, offline Version 1
+- **Context**: project instructions §3 make offline operation mandatory; the prototype already works offline.
+- **Decision**: no network code, packages or capabilities in V1 (no Supabase, Firebase, HTTP clients, analytics, Google Fonts runtime fetching). MSIX manifest declares no `internetClient` capability.
+- **Consequences**: multi-computer use is out of scope; the design keeps UUIDs, timestamps and repository interfaces so it can be added later without schema rewrites.
+
+## ADR-002 — Flutter Desktop, flutter_bloc, Clean Architecture, feature-first
+- **Context**: imposed stack; long-lived maintainable app.
+- **Decision**: three layers per feature (domain/data/presentation); BLoC for multi-step flows (list filters, import, restore, history), Cubit elsewhere; `equatable` for state equality.
+- **Consequences**: more files than a quick app, offset by testability. Abstractions are only added where a second implementation or a test needs them.
+
+## ADR-003 — SQLite through Drift, SQLite bundled by `package:sqlite3` 3.x
+- **Context**: verified on pub.dev (Dec 2026): `drift` 2.36, `drift_flutter` 0.3.1, `sqlite3` 3.9 bundles SQLite through Dart build hooks; `sqlite3_flutter_libs` is end-of-life (0.6.0+eol, "update to version 3.x of package:sqlite3 instead").
+- **Decision**: use `drift`, `drift_flutter`, `sqlite3` 3.x; do **not** add `sqlite3_flutter_libs`. Run the database in a background isolate.
+- **Consequences**: no external `sqlite3.dll` management. To verify in SET-02: whether the build hook downloads a prebuilt SQLite at **build** time (affects offline builds only, not runtime).
+
+## ADR-004 — UUID text primary keys, legacy ids kept separately
+- **Decision**: UUID v4 strings for every entity; prototype ids stored in `legacy_id` during legacy import.
+- **Consequences**: safe future merging between computers; slightly larger indexes (irrelevant at lab scale).
+
+## ADR-005 — Date and time storage
+- **Decision**: calendar dates (`received_date`, `expected_delivery_date`) as `TEXT YYYY-MM-DD` via a `LocalDate` value object; instants (`created_at`, `updated_at`, `archived_at`, `occurred_at`) as ISO 8601 UTC text (Drift `store_date_time_values_as_text: true`). "Today" is the computer's local date, as in the prototype (L115).
+- **Consequences**: no time-zone shift on calendar dates; the overdue rule compares local dates.
+
+## ADR-006 — Prosthesis type id **and** label snapshot on dossiers
+- **Context**: prototype stores labels only, so removing a type never changes old dossiers. Instructions require historical labels.
+- **Decision**: `jobs.upper_type_id/lower_type_id` (nullable FK) + `upper_type_label/lower_type_label` snapshots. Renaming a type does not touch old dossiers.
+- **Consequences**: statistics by current type use the id; displays use the label.
+
+## ADR-007 — Separate upper/lower prosthesis columns (not a child table)
+- **Context**: prototype has exactly two arches (maxillaire, mandibulaire), each with one type and a tooth count.
+- **Decision**: flat columns on `jobs`.
+- **Consequences**: simple queries; a child table would only be justified if one arch could have several prostheses (not observed).
+
+## ADR-008 — Archive instead of delete (pending Q1)
+- **Context**: prototype deletes dossiers permanently and loses their history; instructions require archiving and never losing history.
+- **Decision**: `archived_at`; no delete API for jobs, team members or types; team members and types use `is_active`.
+- **Consequences**: data grows forever (acceptable: ~1 KB per dossier). A future "purge" would need an explicit decision.
+
+## ADR-009 — Append-only history enforced in the database
+- **Decision**: `job_history` written only inside the same transaction as the dossier change; SQLite triggers abort UPDATE and DELETE; human-readable French message stored alongside structured `field_name/old_value/new_value`.
+- **Consequences**: replace-restore cannot delete history rows in place, hence ADR-011.
+
+## ADR-010 — Dossier numbering
+- **Decision**: keep prototype format `PPA-NNNN` (4 digits minimum, grows naturally). Next number = `max(next_dossier_sequence, highest PPA-<digits> + 1)`, computed and reserved inside the creation transaction; the counter advances only when the generated number is used. Number editable, UNIQUE enforced.
+- **Consequences**: fixes prototype gaps (P8) and duplicates (P1). Per-year reset is a separate question (Q10).
+
+## ADR-011 — Replace-restore by building a new database file and swapping
+- **Decision**: restore writes a fresh DB file, verifies it (integrity check + counts), then swaps it with the current file, keeping the old file as `labo_ppa.before-restore-<ts>.sqlite`. A JSON safety backup is also written first.
+- **Consequences**: recoverable at every step; requires closing and reopening the database (BLoCs reload through streams).
+
+## ADR-012 — Versioned JSON backup with checksum, legacy reader
+- **Decision**: envelope `{format, formatVersion, schemaVersion, appVersion, createdAt, counts, sha256, data}`; readers kept for every version and for the prototype's unversioned format.
+- **Consequences**: old backups remain restorable forever; tampered/corrupted files are detected.
+
+## ADR-013 — Business settings in SQLite, UI preferences in shared_preferences
+- **Decision**: sequence counter, operator, last backup, backup folder, default delivery days in `app_settings` (they travel with backups); window size, column widths, last filters in `shared_preferences`.
+- **Consequences**: restoring a backup restores business configuration but not personal UI layout.
+
+## ADR-014 — Single application instance
+- **Context**: prototype prevents two tabs from writing (L252).
+- **Decision**: exclusive file lock in the app data folder; second instance exits with a message.
+- **Consequences**: no extra package needed.
+
+## ADR-015 — Database location
+- **Decision**: `getApplicationSupportDirectory()` (per-user `%APPDATA%`, redirected to the package folder under MSIX). Backups and exports default to `Documents\Labo PPA`, which the user can see and copy.
+- **Consequences**: uninstalling an MSIX removes its private app data, so the install guide must stress backups; automatic daily copies in Documents mitigate this.
+
+## ADR-016 — Excel/CSV handling
+- **Decision**: `excel` package for XLSX read/write; CSV parser ported from the prototype (small, preserves separator detection and Windows-1252 fallback) instead of adding a CSV package.
+- **Consequences**: prototype import behaviour reproduced exactly; the hand-written XLSX/zip code of the prototype is not ported.
+
+## ADR-017 — Error handling with sealed Result/Failure
+- **Decision**: own sealed `Result<T>` and `Failure` types (Dart 3), no functional-programming package.
+- **Consequences**: exhaustive `switch` in BLoCs; one place to translate failures into French messages.
+
+## ADR-018 — Fonts bundled, French locale
+- **Decision**: bundle *Instrument Sans* (OFL) as an asset, reused for PDF generation; `intl` with `fr_FR`.
+- **Consequences**: identical look offline; accents render in PDFs.
+
+## ADR-019 — No demo seed data
+- **Context**: prototype creates demo people and dossiers on first open (L122).
+- **Decision**: seed only the six prosthesis types.
+- **Consequences**: first launch shows guided empty states ("Ajoutez d'abord vos praticiens et prothésistes…", as in the prototype).
