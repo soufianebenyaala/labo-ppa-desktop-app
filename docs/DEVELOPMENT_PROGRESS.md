@@ -9,31 +9,39 @@ _Last updated: 2026-12-16_
 ## Task board
 
 ### DONE
-- [x] PLAN-01 — Prototype analysis (`docs/PROTOTYPE_ANALYSIS.md`)
-- [x] PLAN-02 — Architecture (`docs/ARCHITECTURE.md`, `docs/ARCHITECTURE_DECISIONS.md`)
-- [x] PLAN-03 — Roadmap and MVP (`docs/DEVELOPMENT_ROADMAP.md`)
-- [x] PLAN-04 — Task list (`docs/DEVELOPMENT_TASKS.md`)
-- [x] PLAN-05 — Prototype copied to `docs/prototype/labo-ppa-prototype.html` for reference
+- [x] PLAN-01 … PLAN-05 — Analysis and planning documents
+- [x] SET-02 — Dependencies and lint rules (strict analysis; packages added per task, see task text)
+- [x] SET-03 — `Result`/`Failure`, French failure messages, rotating file logger, `Clock`, global error hooks
+- [x] SET-04 — GetIt bootstrap (`configureDependencies` / `resetDependencies`)
+- [x] SET-05 — Prototype palette theme, bundled *Instrument Sans* (static 400/500/600/700 instances generated from the OFL variable font), French locale, `StatusTag`
+- [x] SET-06 — go_router shell with permanent sidebar (7 sections), explicit "Fonctionnalité à venir" pages, French not-found page
 
 ### IN PROGRESS
-- [ ] _none_
+- [ ] SET-01 — Flutter Windows project created (`com.laboppa` / `labo_ppa`, title, 1280×800 window, 1100×700 minimum, `Labo PPA` company/product name). **Waiting for the Windows CI build** to confirm `flutter build windows`; the container is Linux and cannot build for Windows.
+- [ ] SET-09 — CI workflow added (`.github/workflows/ci.yml`); done once its first run is green.
+- [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
 
 ### BLOCKED
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] SET-01 — Create the Flutter Windows project
-- [ ] SET-02 — Dependencies and lint rules
-- [ ] SET-03 — Core error handling, Result, logging, clock
-- [ ] SET-04 — Dependency injection bootstrap
-- [ ] SET-05 — Theme and bundled font
-- [ ] SET-06 — Router and desktop shell
+- [ ] DB-01 — Drift tables and converters
+- [ ] DB-02 — Database opening and location
+- [ ] DB-03 — Seed data and history protection triggers
+- [ ] DB-04 — Migration infrastructure
+- [ ] DB-05 — Single-instance lock
+- [ ] DB-06 — Settings storage
+- [ ] DB-07 — Text and date utilities
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**SET-01 — Create the Flutter Windows project**, once the plan is approved. Needs one input: the organisation/company identifier (e.g. `com.<lab>.labo_ppa`), which also determines the Windows app-data folder name.
+**DB-01 — Drift tables and converters** (Phase 1).
+
+## Notes
+
+- The Windows app-data folder will be `%APPDATA%\Labo PPA\Labo PPA` (from `CompanyName`/`ProductName` in `windows/runner/Runner.rc`). Change these before the first real install if you prefer another company name; changing them later moves the data folder.
 
 ## Resolved questions (defaults approved 2026-12-16)
 
@@ -54,7 +62,12 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 | Q11 | Statistics date range uses the reception date | STAT-03 |
 | Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
-## Checks performed for the planning step
+## Checks performed
 
-- Documentation only; no Dart code, so `dart format` / `flutter analyze` / tests do not apply yet.
-- Package versions and the `sqlite3_flutter_libs` deprecation verified on pub.dev (2026-12-16).
+Phase 0 (2026-12-16, Flutter 3.50.3 / Dart 3.14.3 on Linux):
+- `dart format lib test`: clean.
+- `flutter analyze`: no issues.
+- `flutter test`: 26 tests passed.
+- `flutter build windows`: not possible on Linux; delegated to the Windows CI job.
+
+Planning step: package versions and the `sqlite3_flutter_libs` deprecation verified on pub.dev.

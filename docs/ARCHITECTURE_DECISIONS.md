@@ -88,3 +88,12 @@ All entries below were **Accepted** on 2026-12-16 when the plan was approved.
 - **Context**: prototype creates demo people and dossiers on first open (L122).
 - **Decision**: seed only the six prosthesis types.
 - **Consequences**: first launch shows guided empty states ("Ajoutez d'abord vos praticiens et prothésistes…", as in the prototype).
+
+## ADR-020 — `package:material_ui` instead of `package:flutter/material.dart`
+- **Context**: Flutter 3.50 (stable, Dec 2026) deprecates `package:flutter/material.dart` (deprecated after v3.47) in favour of the separate `material_ui` package; `flutter create` now generates code with `material_ui`. `material_ui` also provides `GlobalMaterialLocalizations`, which replaces `flutter_localizations` for French.
+- **Decision**: import `package:material_ui/material_ui.dart` everywhere; no `flutter_localizations` dependency. `go_router` and `flutter_bloc` only depend on `flutter/widgets`, so no compatibility bridge is needed.
+- **Consequences**: if a future package still uses the old Material library, wrap it with `MaterialUiCompatibilityBridge` (itself deprecated, temporary).
+
+## ADR-021 — Toolchain pinned to Flutter 3.50.3 / Dart 3.14
+- **Decision**: develop and build with Flutter stable 3.50.3; CI pins the same version. Upgrades happen in dedicated tasks.
+- **Consequences**: reproducible builds; the local Windows machine must use the same Flutter version.

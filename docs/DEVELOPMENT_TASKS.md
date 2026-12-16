@@ -20,9 +20,9 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Testing**: default widget smoke test passes.
 
 ### SET-02 — Dependencies and lint rules · P0 · MVP
-- **Description**: add the stack packages with pinned versions (flutter_bloc, equatable, get_it, go_router, drift, drift_flutter, sqlite3, path_provider, path, uuid, intl, logger, shared_preferences, file_picker, crypto; dev: drift_dev, build_runner, bloc_test, mocktail, flutter_lints or very_good_analysis). `excel`, `pdf`, `printing`, `msix` are added in their own phases. Enable strict analysis (`strict-casts`, `strict-raw-types`). Configure Drift to store dates as text (`build.yaml`).
+- **Description**: add the Phase 0 packages (material_ui, flutter_bloc, equatable, get_it, go_router, path_provider, path, intl, logger; dev: flutter_lints, bloc_test, mocktail). Other packages are added by the task that first uses them: drift, drift_flutter, sqlite3, drift_dev, build_runner, uuid (DB-01), shared_preferences (DB-06), crypto (BAK-01), file_picker (BAK-02), excel (IMP-02), pdf/printing (EXP-02/03), msix (PKG-01). Enable strict analysis (`strict-casts`, `strict-raw-types`). Drift's `build.yaml` (dates stored as text) is part of DB-01.
 - **Dependencies**: SET-01.
-- **Files**: `pubspec.yaml`, `analysis_options.yaml`, `build.yaml`.
+- **Files**: `pubspec.yaml`, `analysis_options.yaml`.
 - **Acceptance**: `flutter pub get`, `dart run build_runner build` and `flutter analyze` succeed with zero issues. No network-dependent runtime package present.
 - **Testing**: CI run (SET-09).
 
@@ -41,7 +41,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Testing**: unit test that resolves every registered type with an in-memory database.
 
 ### SET-05 — Theme and bundled font · P0 · MVP
-- **Description**: Material 3 theme from the prototype palette (teal `#0f5c6e`, background `#eef1f3`, white cards, green/amber/red semantics), *Instrument Sans* TTF bundled under `assets/fonts` (OFL licence file included), French locale (`flutter_localizations`, `intl` `fr_FR`), status colour helpers.
+- **Description**: Material 3 theme from the prototype palette (teal `#0f5c6e`, background `#eef1f3`, white cards, green/amber/red semantics), *Instrument Sans* TTF bundled under `assets/fonts` (OFL licence file included), French locale (`material_ui` `GlobalMaterialLocalizations`, `intl` `fr_FR`, see ADR-020), status colour helpers.
 - **Dependencies**: SET-01.
 - **Files**: `lib/app/theme/app_theme.dart`, `lib/app/theme/app_colors.dart`, `assets/fonts/*`, `pubspec.yaml`, `lib/app/app.dart`.
 - **Acceptance**: no font or asset fetched from the network; dates formatted `dd/MM/yyyy`.
@@ -51,7 +51,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Description**: go_router `ShellRoute` with a permanent left sidebar (Tableau de bord, Dossiers, Équipe, Types de prothèses, Statistiques, Historique, Paramètres), page header area, keyboard-accessible navigation. Pages not yet built show an explicit "Fonctionnalité à venir" state (not presented as complete).
 - **Dependencies**: SET-04, SET-05.
 - **Files**: `lib/app/router/app_router.dart`, `lib/app/router/routes.dart`, `lib/app/shell/app_shell.dart`, `lib/app/shell/sidebar.dart`.
-- **Acceptance**: every entry navigates; selected entry highlighted; deep links like `/dossiers/:id` resolve.
+- **Acceptance**: every entry navigates; selected entry highlighted; unknown routes show a French not-found page. (Deep links such as `/jobs/:id` are delivered with JOB-07.)
 - **Testing**: widget test navigating through all entries.
 
 ### SET-07 — Shared desktop widgets · P1 · MVP
@@ -235,7 +235,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Description**: read view with all fields, status/rework tags, history timeline (HIST-02), actions Modifier, Archiver/Désarchiver.
 - **Dependencies**: JOB-05, HIST-02.
 - **Files**: `f/jobs/presentation/pages/job_details_page.dart`, `cubit/job_details_cubit.dart`.
-- **Acceptance**: route `/dossiers/:id` works; archived dossiers clearly marked.
+- **Acceptance**: route `/jobs/:id` works; archived dossiers clearly marked.
 - **Testing**: `JobDetailsCubit` tests.
 
 ### JOB-08 — Archive and unarchive · P0 · MVP

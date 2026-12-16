@@ -64,7 +64,7 @@ assets/
 test/                             # mirrors lib/
 ```
 
-Navigation (sidebar order): Tableau de bord, Dossiers, Équipe, Types de prothèses, Statistiques, Historique, Paramètres. Import/export and backup/restore actions are reachable from Dossiers and Paramètres (and the sidebar footer for "Sauvegarder").
+Navigation (sidebar order, route paths in English): Tableau de bord `/dashboard`, Dossiers `/jobs` (details `/jobs/:id`), Équipe `/team`, Types de prothèses `/prosthesis-types`, Statistiques `/statistics`, Historique `/history`, Paramètres `/settings`. UI widgets come from `package:material_ui` (ADR-020). Import/export and backup/restore actions are reachable from Dossiers and Paramètres (and the sidebar footer for "Sauvegarder").
 
 ## 3. Database schema (Drift / SQLite, schema version 1)
 
