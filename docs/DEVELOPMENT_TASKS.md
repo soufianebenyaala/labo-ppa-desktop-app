@@ -12,42 +12,42 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Setup
 
-### SET-01 — Create the Flutter Windows project · P0 · MVP
+### SET-01 — Create the Flutter Windows project · P0 · MVP · ✅ DONE
 - **Description**: `flutter create --platforms=windows --org <to confirm> labo_ppa`; set the window title "Labo PPA – Suivi des travaux", minimum window size (1100×700), French app name in the Windows runner.
 - **Dependencies**: plan approval.
 - **Files**: `pubspec.yaml`, `lib/main.dart`, `windows/runner/main.cpp`, `windows/runner/Runner.rc`, `README.md`.
 - **Acceptance**: `flutter run -d windows` opens a window with the correct title; `flutter build windows` succeeds.
 - **Testing**: default widget smoke test passes.
 
-### SET-02 — Dependencies and lint rules · P0 · MVP
+### SET-02 — Dependencies and lint rules · P0 · MVP · ✅ DONE
 - **Description**: add the Phase 0 packages (material_ui, flutter_bloc, equatable, get_it, go_router, path_provider, path, intl, logger; dev: flutter_lints, bloc_test, mocktail). Other packages are added by the task that first uses them: drift, drift_flutter, sqlite3, drift_dev, build_runner, uuid (DB-01), shared_preferences (DB-06), crypto (BAK-01), file_picker (BAK-02), excel (IMP-02), pdf/printing (EXP-02/03), msix (PKG-01). Enable strict analysis (`strict-casts`, `strict-raw-types`). Drift's `build.yaml` (dates stored as text) is part of DB-01.
 - **Dependencies**: SET-01.
 - **Files**: `pubspec.yaml`, `analysis_options.yaml`.
 - **Acceptance**: `flutter pub get`, `dart run build_runner build` and `flutter analyze` succeed with zero issues. No network-dependent runtime package present.
 - **Testing**: CI run (SET-09).
 
-### SET-03 — Core error handling, Result, logging, clock · P0 · MVP
+### SET-03 — Core error handling, Result, logging, clock · P0 · MVP · ✅ DONE
 - **Description**: sealed `Result<T>` and `Failure` hierarchy (ARCHITECTURE §9); `AppLogger` wrapper on `logger` writing to console and a rotating file in the app data `logs/` folder; `Clock` abstraction (for "today" in tests); global error hooks in `main.dart`.
 - **Dependencies**: SET-02.
 - **Files**: `lib/core/errors/result.dart`, `lib/core/errors/failures.dart`, `lib/core/errors/failure_messages.dart`, `lib/core/utils/app_logger.dart`, `lib/core/utils/clock.dart`, `lib/main.dart`.
 - **Acceptance**: uncaught errors are logged with stack traces; no `catch` without logging or rethrow.
 - **Testing**: unit tests for `Result` helpers and failure → French message mapping.
 
-### SET-04 — Dependency injection bootstrap · P0 · MVP
+### SET-04 — Dependency injection bootstrap · P0 · MVP · ✅ DONE
 - **Description**: `configureDependencies()` with GetIt; per-feature `registerXxx()` functions; async init order (logger → prefs → database).
 - **Dependencies**: SET-03.
 - **Files**: `lib/app/di/injection.dart`, `lib/main.dart`.
 - **Acceptance**: app starts with all registrations resolved; tests can reset and override GetIt.
 - **Testing**: unit test that resolves every registered type with an in-memory database.
 
-### SET-05 — Theme and bundled font · P0 · MVP
+### SET-05 — Theme and bundled font · P0 · MVP · ✅ DONE
 - **Description**: Material 3 theme from the prototype palette (teal `#0f5c6e`, background `#eef1f3`, white cards, green/amber/red semantics), *Instrument Sans* TTF bundled under `assets/fonts` (OFL licence file included), French locale (`material_ui` `GlobalMaterialLocalizations`, `intl` `fr_FR`, see ADR-020), status colour helpers.
 - **Dependencies**: SET-01.
 - **Files**: `lib/app/theme/app_theme.dart`, `lib/app/theme/app_colors.dart`, `assets/fonts/*`, `pubspec.yaml`, `lib/app/app.dart`.
 - **Acceptance**: no font or asset fetched from the network; dates formatted `dd/MM/yyyy`.
 - **Testing**: golden or widget test of a themed card and status tags.
 
-### SET-06 — Router and desktop shell · P0 · MVP
+### SET-06 — Router and desktop shell · P0 · MVP · ✅ DONE
 - **Description**: go_router `ShellRoute` with a permanent left sidebar (Tableau de bord, Dossiers, Équipe, Types de prothèses, Statistiques, Historique, Paramètres), page header area, keyboard-accessible navigation. Pages not yet built show an explicit "Fonctionnalité à venir" state (not presented as complete).
 - **Dependencies**: SET-04, SET-05.
 - **Files**: `lib/app/router/app_router.dart`, `lib/app/router/routes.dart`, `lib/app/shell/app_shell.dart`, `lib/app/shell/sidebar.dart`.
@@ -68,7 +68,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: operator persisted across restart; deactivated operator falls back to Chef de laboratoire (prototype L400).
 - **Testing**: `SettingsCubit` and `OperatorCubit` bloc tests.
 
-### SET-09 — Continuous integration · P2
+### SET-09 — Continuous integration · P2 · ✅ DONE
 - **Description**: GitHub Actions on `windows-latest`: pub get, build_runner, format check, analyze, test, `flutter build windows`. Development tooling only; the app itself stays offline.
 - **Dependencies**: SET-02.
 - **Files**: `.github/workflows/ci.yml`.
@@ -79,12 +79,13 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Database
 
-### DB-01 — Drift tables and converters · P0 · MVP
-- **Description**: define `team_members`, `prosthesis_types`, `jobs`, `job_history`, `app_settings` exactly as ARCHITECTURE §3 (UUID text PKs, CHECKs, UNIQUE dossier number and normalized type label, FKs `RESTRICT`, indexes). Converters: `LocalDate` ↔ `YYYY-MM-DD`, `JobStatus`, `TeamRole`, history event types.
+### DB-01 — Drift tables and converters · P0 · MVP · ✅ DONE
+- **Description**: define `team_members`, `prosthesis_types`, `jobs`, `job_history`, `app_settings` exactly as ARCHITECTURE §3 (UUID text PKs, CHECKs, UNIQUE dossier number and normalized type label, FKs `RESTRICT`, indexes). Converters: `LocalDate` ↔ `YYYY-MM-DD`, `JobStatus`, `TeamRole`, history event types (stable codes, ADR-023). Minimal `AppDatabase` (schema v1, `PRAGMA foreign_keys = ON`) so the schema can be generated and tested; file location/WAL/isolate stay in DB-02.
 - **Dependencies**: SET-02.
-- **Files**: `lib/core/database/tables/*.dart`, `lib/core/database/converters/*.dart`.
+- **Files**: `build.yaml`, `lib/core/database/app_database.dart` (+ generated `.g.dart`), `lib/core/database/tables/*.dart`, `lib/core/database/converters/*.dart`, `lib/core/utils/coded_enum.dart`, `lib/core/utils/local_date.dart`, `lib/features/{team,jobs,history}/domain/entities/*.dart`.
 - **Acceptance**: generated code compiles; schema matches the documented one.
 - **Testing**: constraint tests (duplicate number, teeth > 16, invalid status, FK violation) on an in-memory DB.
+- **Result**: done 2026-12-16. 33 new tests (`test/core/database/schema_test.dart`, `converters_test.dart`, `test/core/utils/local_date_test.dart`). `LocalDate` (part of DB-07) was delivered here because the converters need it.
 
 ### DB-02 — Database opening and location · P0 · MVP
 - **Description**: `AppDatabase` with `schemaVersion = 1`; file `labo_ppa.sqlite` under `getApplicationSupportDirectory()`; `beforeOpen` PRAGMAs (`foreign_keys=ON`, `journal_mode=WAL`); background isolate via `drift_flutter`/`NativeDatabase.createInBackground`.
@@ -122,7 +123,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Testing**: repository tests on temp DB + `SharedPreferences.setMockInitialValues`.
 
 ### DB-07 — Text and date utilities · P0 · MVP
-- **Description**: port the prototype `nrm()` normaliser and name matching ignoring `Dr/Docteur/Pr`; `LocalDate` value object with `today(clock)`, `addDays`, compare, French formatting.
+- **Description**: port the prototype `nrm()` normaliser and name matching ignoring `Dr/Docteur/Pr`. (`LocalDate` with `today(clock)`, `addDays` and comparison already exists from DB-01; add French formatting helpers for it.)
 - **Dependencies**: SET-03.
 - **Files**: `lib/core/utils/text_normalizer.dart`, `lib/core/utils/local_date.dart`.
 - **Acceptance**: behaviour identical to prototype for the cases in the analysis.

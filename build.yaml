@@ -1,0 +1,14 @@
+# Code generation settings (Drift). See docs/ARCHITECTURE_DECISIONS.md ADR-005.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # ISO 8601 text instead of Unix integers.
+          store_date_time_values_as_text: true
+          # Repositories use typed queries; the generated manager API is unused.
+          generate_manager: false
+          sql:
+            dialect: sqlite
+            options:
+              version: "3.45"

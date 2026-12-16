@@ -4,7 +4,7 @@ _Last updated: 2026-12-16_
 
 ## Current phase
 
-**Phase 0 — Project setup** (plan approved 2026-12-16).
+**Phase 1 — Database foundation.** Phase 0 is complete (Windows CI build green).
 
 ## Task board
 
@@ -15,17 +15,17 @@ _Last updated: 2026-12-16_
 - [x] SET-04 — GetIt bootstrap (`configureDependencies` / `resetDependencies`)
 - [x] SET-05 — Prototype palette theme, bundled *Instrument Sans* (static 400/500/600/700 instances generated from the OFL variable font), French locale, `StatusTag`
 - [x] SET-06 — go_router shell with permanent sidebar (7 sections), explicit "Fonctionnalité à venir" pages, French not-found page
+- [x] SET-01 — Flutter Windows project; `flutter build windows --release` passes in CI
+- [x] SET-09 — Windows CI (generated-code check, format, analyze, test, release build)
+- [x] DB-01 — Drift schema v1: 5 tables, CHECK/UNIQUE/FK constraints, 12 indexes, enum and date converters, `LocalDate`, minimal `AppDatabase`
 
 ### IN PROGRESS
-- [ ] SET-01 — Flutter Windows project created (`com.laboppa` / `labo_ppa`, title, 1280×800 window, 1100×700 minimum, `Labo PPA` company/product name). **Waiting for the Windows CI build** to confirm `flutter build windows`; the container is Linux and cannot build for Windows.
-- [ ] SET-09 — CI workflow added (`.github/workflows/ci.yml`); done once its first run is green.
 - [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
 
 ### BLOCKED
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] DB-01 — Drift tables and converters
 - [ ] DB-02 — Database opening and location
 - [ ] DB-03 — Seed data and history protection triggers
 - [ ] DB-04 — Migration infrastructure
@@ -37,7 +37,7 @@ The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**DB-01 — Drift tables and converters** (Phase 1).
+**DB-02 — Database opening and location**: open `labo_ppa.sqlite` in the application-data folder through `drift_flutter` (background isolate), WAL mode, register `AppDatabase` in GetIt.
 
 ## Notes
 
@@ -64,10 +64,16 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 
 ## Checks performed
 
+DB-01 (2026-12-16):
+- `dart run build_runner build`: generated `app_database.g.dart`, no warnings.
+- `dart format --set-exit-if-changed lib test`: clean.
+- `flutter analyze`: no issues.
+- `flutter test`: 59 tests passed (33 new).
+
 Phase 0 (2026-12-16, Flutter 3.50.3 / Dart 3.14.3 on Linux):
 - `dart format lib test`: clean.
 - `flutter analyze`: no issues.
 - `flutter test`: 26 tests passed.
-- `flutter build windows`: not possible on Linux; delegated to the Windows CI job.
+- `flutter build windows`: passed in the Windows CI job.
 
 Planning step: package versions and the `sqlite3_flutter_libs` deprecation verified on pub.dev.

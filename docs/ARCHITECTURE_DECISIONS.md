@@ -97,3 +97,15 @@ All entries below were **Accepted** on 2026-12-16 when the plan was approved.
 ## ADR-021 — Toolchain pinned to Flutter 3.50.3 / Dart 3.14
 - **Decision**: develop and build with Flutter stable 3.50.3; CI pins the same version. Upgrades happen in dedicated tasks.
 - **Consequences**: reproducible builds; the local Windows machine must use the same Flutter version.
+
+## ADR-022 — Generated Drift code is committed
+- **Decision**: `*.g.dart` files are committed. CI regenerates them and fails if they differ (`git diff --exit-code`).
+- **Consequences**: the project builds without running `build_runner`; schema changes must include the regenerated file.
+
+## ADR-023 — Stable text codes for enums, duplicated in SQL CHECKs
+- **Decision**: domain enums (`TeamRole`, `JobStatus`, `HistoryEventType`) implement `CodedEnum` with a fixed snake_case `code`, stored by `CodedEnumConverter`. Unknown codes throw instead of being mapped to a default. The allowed codes are also listed in SQL `CHECK` constraints (Drift requires literal constraint strings); tests insert every enum code to keep both lists in sync.
+- **Consequences**: renaming or reordering an enum value never changes stored data; adding a value requires a migration that updates the CHECK.
+
+## ADR-024 — Case-insensitive unique dossier numbers
+- **Decision**: `jobs.dossier_number` is `UNIQUE COLLATE NOCASE`, so "PPA-0001" and "ppa-0001" cannot coexist (the prototype's import also matched numbers case-insensitively).
+- **Consequences**: legacy data differing only by case is renumbered during import (BAK-07).
