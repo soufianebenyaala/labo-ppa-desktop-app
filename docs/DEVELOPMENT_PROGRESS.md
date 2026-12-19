@@ -28,6 +28,8 @@ _Last updated: 2026-12-19_
 - [x] TEAM-01 … TEAM-03 — Team domain (validation, similar-name warning), Drift repository without delete, Équipe page (two panels, add/rename/activate/deactivate, confirmation when dossiers are linked, inactive filter); operator follows a rename and falls back to Chef de laboratoire on deactivation
 - [x] TYPE-01 … TYPE-03 — Types repository (unique normalised label, reorder), Types de prothèses page, `buildTypeOptions` keeping a dossier's historical label
 - [x] SET-08 — Paramètres page (operator, default delivery delay, backup folder with chooser and reset, retention, last backup, database file/size/schema/dossier count with "Ouvrir le dossier", version, offline note); "Connecté en tant que" selector in the sidebar footer (Chef de laboratoire + active members, Q4); operator kept after restart
+- [x] JOB-01 — Dossier entities (`Job`, `JobDraft`, `ArchProsthesis`, `JobFilter`, `JobListItem`), `OverdueRule`, `DossierNumberPolicy`, `ProsthesisDescription`
+- [x] JOB-02 — `JobChangeDetector`: prototype French history messages plus number, patient, reception date and rework reason changes
 ### IN PROGRESS
 - [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
 
@@ -35,13 +37,13 @@ _Last updated: 2026-12-19_
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] Phase 3: JOB-01 … JOB-08, HIST-01 … HIST-03, TEAM-04
+- [ ] JOB-03 … JOB-08, HIST-01 … HIST-03, TEAM-04
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**JOB-01 — Dossier domain model and rules** (Phase 3).
+**JOB-03 — Dossier data layer** (with HIST-01).
 
 ## Notes
 
@@ -67,6 +69,9 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 | Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
 ## Checks performed
+
+JOB-01, JOB-02 (2026-12-19):
+- `flutter analyze`: no issues. `flutter test test/features/jobs`: 21 tests passed (numbering with gaps, manual numbers and `PPA-10000`; overdue today/completed/archived; descriptions; one table-driven case per tracked field).
 
 SET-08 (2026-12-19):
 - `dart format lib test`: clean. `flutter analyze`: no issues.

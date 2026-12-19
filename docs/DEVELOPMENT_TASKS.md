@@ -191,14 +191,14 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Dossiers
 
-### JOB-01 — Dossier domain model and rules · P0 · MVP
+### JOB-01 — Dossier domain model and rules · P0 · MVP · ✅ DONE
 - **Description**: `Job`, `ArchProsthesis`, `JobStatus` (Reçu/En cours/Terminé), `ReworkInfo`, `JobFilter`, `JobListItem`; `OverdueRule`; `DossierNumberPolicy` (`PPA-NNNN`, next = max(counter, highest suffix + 1)); `ProsthesisDescription`.
 - **Dependencies**: DB-07.
 - **Files**: `f/jobs/domain/entities/**`, `f/jobs/domain/rules/**`.
 - **Acceptance**: rules match prototype L162–163, L307, L292.
 - **Testing**: unit tests: numbering (gaps, non-PPA numbers, 5-digit overflow `PPA-10000`), overdue (today, completed, archived), description strings.
 
-### JOB-02 — Change detection → history entries · P0 · MVP
+### JOB-02 — Change detection → history entries · P0 · MVP · ✅ DONE
 - **Description**: port `diff()` with identical French messages (status, prosthetist, practitioner, rework flagged/cleared, prosthesis, delivery date) and add patient, number, reception date and rework reason changes; "Dossier modifié" when nothing tracked changed; creation message "Dossier créé et affecté à <prosthetist>".
 - **Dependencies**: JOB-01.
 - **Files**: `f/jobs/domain/rules/job_change_detector.dart`.
