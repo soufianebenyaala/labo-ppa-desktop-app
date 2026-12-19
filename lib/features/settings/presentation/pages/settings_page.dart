@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/app_environment.dart';
 import '../../../../core/utils/date_formatting.dart';
 import '../../../../core/widgets/dialogs.dart';
 import '../../../../core/widgets/error_state.dart';
@@ -19,7 +20,14 @@ import '../widgets/operator_selector.dart';
 /// "Paramètres" page. The operator section needs an `OperatorCubit` above
 /// it (provided by the shell).
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({this.onRestore, super.key});
+  const SettingsPage({
+    this.onRestore,
+    this.environment = AppEnvironment.prod,
+    super.key,
+  });
+
+  /// Shown under Application → Environnement.
+  final AppEnvironment environment;
 
   /// Opens "Restaurer une sauvegarde".
   final VoidCallback? onRestore;
@@ -50,6 +58,7 @@ class SettingsPage extends StatelessWidget {
                   message: state.errorMessage ?? '',
                 ),
                 LoadStatus.ready => _SettingsContent(
+                  environment: environment,
                   state: state,
                   onRestore: onRestore,
                 ),
@@ -63,9 +72,14 @@ class SettingsPage extends StatelessWidget {
 }
 
 class _SettingsContent extends StatelessWidget {
-  const _SettingsContent({required this.state, this.onRestore});
+  const _SettingsContent({
+    required this.state,
+    required this.environment,
+    this.onRestore,
+  });
 
   final SettingsState state;
+  final AppEnvironment environment;
   final VoidCallback? onRestore;
 
   @override
@@ -194,13 +208,17 @@ class _SettingsContent extends StatelessWidget {
                       ),
               ),
               const SizedBox(height: 16),
-              const SectionCard(
+              SectionCard(
                 title: 'Application',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _InfoRow(label: 'Version', value: AppConstants.appVersion),
-                    _InfoRow(
+                    const _InfoRow(
+                      label: 'Version',
+                      value: AppConstants.appVersion,
+                    ),
+                    _InfoRow(label: 'Environnement', value: environment.label),
+                    const _InfoRow(
                       label: 'Fonctionnement',
                       value: 'Entièrement hors ligne, sans compte en ligne',
                     ),

@@ -44,28 +44,46 @@ jobs:
       - name: Tests
         run: flutter test
 
-      - name: Build Windows release
-        run: flutter build windows --release
+      # Production build (the laboratory's real data folder).
+      - name: Build Windows release (prod)
+        run: flutter build windows --release --dart-define=APP_ENV=prod
 
       # Portable build: the Release folder, run labo_ppa.exe directly
       # (no installer, no certificate). Uploaded before the MSIX is added.
-      - name: Upload portable build
+      - name: Upload portable build (prod)
         uses: actions/upload-artifact@v4
         with:
-          name: labo-ppa-portable
+          name: labo-ppa-prod-portable
           path: build/windows/x64/runner/Release/
           if-no-files-found: error
           retention-days: 14
 
       # Internal test package, signed with the msix plugin's test
-      # certificate (PKG-01/PKG-02). Not for production (PKG-03).
-      - name: Create MSIX package
+      # certificate (PKG-01/PKG-02). Production data. Not for production
+      # signing (PKG-03).
+      - name: Create MSIX package (prod)
         run: dart run msix:create --build-windows false
 
-      - name: Upload MSIX package
+      - name: Upload MSIX package (prod)
         uses: actions/upload-artifact@v4
         with:
-          name: labo-ppa-msix
+          name: labo-ppa-prod-msix
           path: build/windows/x64/runner/Release/*.msix
+          if-no-files-found: error
+          retention-days: 14
+
+      # Development copy: separate data folder ("Labo PPA Dev"), separate
+      # backups, amber "Version DEV" badge. For testing only.
+      - name: Build Windows release (dev)
+        shell: bash
+        run: |
+          rm -f build/windows/x64/runner/Release/*.msix
+          flutter build windows --release --dart-define=APP_ENV=dev
+
+      - name: Upload portable build (dev)
+        uses: actions/upload-artifact@v4
+        with:
+          name: labo-ppa-dev-portable
+          path: build/windows/x64/runner/Release/
           if-no-files-found: error
           retention-days: 14

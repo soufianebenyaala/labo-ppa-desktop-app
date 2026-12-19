@@ -39,7 +39,9 @@ Future<void> configureDependencies({
   DocumentPrinter printer = const SystemDocumentPrinter(),
   JobFilterMemory? jobFilterMemory,
 }) async {
-  final filterMemory = jobFilterMemory ?? await _openFilterMemory(logger);
+  final filterMemory =
+      jobFilterMemory ??
+      await _openFilterMemory(logger, paths.environment.preferencesPrefix);
   sl
     ..registerSingleton<AppPaths>(paths)
     ..registerSingleton<Logger>(logger)
@@ -63,9 +65,9 @@ Future<void> configureDependencies({
 
 /// Local preferences for remembered list filters; falls back to memory
 /// (with a warning in the log) so that startup never depends on them.
-Future<JobFilterMemory> _openFilterMemory(Logger logger) async {
+Future<JobFilterMemory> _openFilterMemory(Logger logger, String prefix) async {
   try {
-    return await PreferencesJobFilterMemory.create();
+    return await PreferencesJobFilterMemory.create(prefix: prefix);
   } on Object catch (error, stackTrace) {
     logger.w(
       'Preferences unavailable, filters will not be remembered',

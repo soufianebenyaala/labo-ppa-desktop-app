@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:logger/logger.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/constants/app_environment.dart';
 import '../core/database/app_database.dart';
 import '../core/database/database_connection.dart';
 import '../core/database/database_location.dart';
@@ -21,7 +22,7 @@ import 'startup_error_app.dart';
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final paths = await AppPaths.resolve();
+  final paths = await AppPaths.resolve(AppEnvironment.current);
   final logger = createAppLogger(logDirectory: paths.logsDirectory);
   _installErrorHandlers(logger);
   await initializeAppDateFormatting();
@@ -51,7 +52,10 @@ Future<void> bootstrap() async {
   await configureDependencies(paths: paths, logger: logger, database: database);
   _closeOnExit(logger, lock);
 
-  logger.i('Labo PPA started. Data folder: ${paths.supportDirectory.path}');
+  logger.i(
+    'Labo PPA started (${paths.environment.name}). '
+    'Data folder: ${paths.supportDirectory.path}',
+  );
   runApp(LaboPpaApp(router: createAppRouter()));
 }
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:labo_ppa/app/app.dart';
 import 'package:labo_ppa/app/di/injection.dart';
 import 'package:labo_ppa/app/router/app_router.dart';
+import 'package:labo_ppa/core/constants/app_environment.dart';
 import 'package:labo_ppa/core/database/app_database.dart';
 import 'package:labo_ppa/core/utils/app_paths.dart';
 import 'package:labo_ppa/core/utils/clock.dart';
@@ -24,6 +25,7 @@ Future<AppDatabase> pumpFullApp(
   FakeFileDialogs? fileDialogs,
   FakeFolderOpener? folderOpener,
   Future<void> Function()? seed,
+  AppEnvironment environment = AppEnvironment.prod,
 }) async {
   // A blinking cursor in a focused field would keep pumpAndSettle busy.
   EditableText.debugDeterministicCursor = true;
@@ -36,7 +38,7 @@ Future<AppDatabase> pumpFullApp(
   final support = Directory.systemTemp.createTempSync('labo_ppa_app_');
   addTearDown(() => support.deleteSync(recursive: true));
   await configureDependencies(
-    paths: AppPaths(supportDirectory: support),
+    paths: AppPaths(supportDirectory: support, environment: environment),
     logger: silentLogger,
     database: db,
     clock: FixedClock(now ?? DateTime(2027, 1, 5, 9)),

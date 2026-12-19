@@ -48,4 +48,16 @@ void main() {
     expect(restored.practitionerId, isNull);
     expect(restored.archive, ArchiveFilter.active);
   });
+
+  test('dev and prod copies keep separate filters', () async {
+    final prod = await PreferencesJobFilterMemory.create();
+    final dev = await PreferencesJobFilterMemory.create(prefix: 'dev.');
+    await dev.save(const JobFilter(status: JobStatus.completed));
+
+    expect(prod.load(), isNull);
+    expect(
+      (await PreferencesJobFilterMemory.create(prefix: 'dev.')).load()!.status,
+      JobStatus.completed,
+    );
+  });
 }

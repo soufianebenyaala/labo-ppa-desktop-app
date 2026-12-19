@@ -14,6 +14,31 @@ moves the data folder:
 | MSIX identity | `pubspec.yaml` → `msix_config.identity_name` | `LaboPPA.SuiviDesTravaux` |
 | MSIX signing certificate | build command | keep the same certificate from one release to the next (see §7) |
 
+## Dev and prod copies
+
+The app is built in two flavours, chosen with `--dart-define=APP_ENV=…`:
+
+| | **prod** (for the client) | **dev** (for testing) |
+|---|---|---|
+| Build | `flutter build windows --release --dart-define=APP_ENV=prod` | `flutter build windows --release --dart-define=APP_ENV=dev` |
+| Data folder | `%APPDATA%\Labo PPA\Labo PPA` | `%APPDATA%\Labo PPA\Labo PPA Dev` |
+| Backups | `Documents\Labo PPA\Sauvegardes` | `Documents\Labo PPA\Sauvegardes DEV` |
+| In the app | normal | amber **Version DEV – données de test** badge; *Paramètres → Application → Environnement* |
+| CI artifacts | `labo-ppa-prod-portable`, `labo-ppa-prod-msix` | `labo-ppa-dev-portable` |
+
+Without `APP_ENV`, a release build is **prod** and `flutter run` is **dev**,
+so a developer never touches real data by accident. Both copies can be open
+at the same time on one PC. In VS Code, pick *Labo PPA (dev)* or *Labo PPA
+(prod data)* in *Run and Debug*. The Windows title bar is the same for both;
+the badge is the difference.
+
+**Send only prod builds to the client.**
+
+To reproduce a client problem on your PC: ask for their latest automatic
+copy (`labo-ppa-copie-….json`), open the **dev** copy, *Paramètres →
+Restaurer une sauvegarde…* → **Remplacer toutes mes données**. Your dev
+copy then has exactly the client's data, and your own prod data is untouched.
+
 ## 1. Choose the version number
 
 Semantic versioning `MAJOR.MINOR.PATCH`:
@@ -62,16 +87,17 @@ All must pass with no issues.
 
 1. Commit, push, merge the pull request into `main`.
 2. On GitHub: *Actions → CI →* the run for the merge commit. Wait for green.
-3. Download the two artifacts (kept 14 days):
-   - **labo-ppa-msix**: `labo_ppa.msix` (installer, needs a trusted certificate);
-   - **labo-ppa-portable**: the app folder, run `labo_ppa.exe` directly (no certificate).
+3. Download the artifacts (kept 14 days):
+   - **labo-ppa-prod-portable**: the app folder for the client, run `labo_ppa.exe` directly (no certificate);
+   - **labo-ppa-prod-msix**: `labo_ppa.msix` (installer, needs a trusted certificate);
+   - **labo-ppa-dev-portable**: test copy for your own PC, never for the client.
 4. Tag the release and keep the files:
    ```
    git tag v1.0.1
    git push origin v1.0.1
    ```
    then on GitHub *Releases → Draft a new release*, choose the tag, paste the
-   changelog section and attach both files. This keeps them after the 14 days.
+   changelog section and attach the two **prod** files. This keeps them after the 14 days.
 
 ## 7. Signing (MSIX only)
 
@@ -80,7 +106,7 @@ All must pass with no issues.
 - **Production certificate** (optional, PKG-03): removes the one-time
   trust step. Sign locally, never commit the certificate or its password:
   ```
-  flutter build windows --release
+  flutter build windows --release --dart-define=APP_ENV=prod
   dart run msix:create --build-windows false --certificate-path C:\path\cert.pfx --certificate-password ********
   ```
   Switching certificate changes the app's identity: the **first** release

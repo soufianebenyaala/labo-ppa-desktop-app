@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/utils/app_paths.dart';
+import '../../core/widgets/environment_badge.dart';
 import '../../core/widgets/form_exit_guard.dart';
 import '../../features/backup/presentation/cubit/backup_status_cubit.dart';
 import '../../features/backup/presentation/cubit/restore_cubit.dart';
@@ -84,7 +86,10 @@ Widget buildDestinationPage(AppDestination destination, GoRouterState state) {
     AppDestination.settings => Builder(
       builder: (context) => BlocProvider(
         create: (_) => sl<SettingsCubit>()..start(),
-        child: SettingsPage(onRestore: () => context.go(settingsRestorePath)),
+        child: SettingsPage(
+          environment: sl<AppPaths>().environment,
+          onRestore: () => context.go(settingsRestorePath),
+        ),
       ),
     ),
   };
@@ -173,8 +178,16 @@ Widget buildShellScope(Widget child) => MultiBlocProvider(
 );
 
 /// Sidebar footer: backup button and "Connecté en tant que" selector.
-Widget buildSidebarFooter() => const Column(
+Widget buildSidebarFooter() => Column(
   mainAxisSize: MainAxisSize.min,
   crossAxisAlignment: CrossAxisAlignment.stretch,
-  children: [BackupPanel(), SizedBox(height: 14), OperatorSelector()],
+  children: [
+    if (sl<AppPaths>().environment.isDev) ...const [
+      EnvironmentBadge(),
+      SizedBox(height: 14),
+    ],
+    const BackupPanel(),
+    const SizedBox(height: 14),
+    const OperatorSelector(),
+  ],
 );

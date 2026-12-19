@@ -7,33 +7,43 @@ import '../domain/repositories/job_filter_memory.dart';
 /// [JobFilterMemory] in the local preferences file (`shared_preferences`,
 /// stored next to the app data on Windows; never sent anywhere).
 final class PreferencesJobFilterMemory implements JobFilterMemory {
-  PreferencesJobFilterMemory(this._prefs);
+  PreferencesJobFilterMemory(this._prefs, {this.prefix = ''});
 
-  static const String _status = 'jobs.filter.status';
-  static const String _practitioner = 'jobs.filter.practitioner';
-  static const String _prosthetist = 'jobs.filter.prosthetist';
-  static const String _rework = 'jobs.filter.rework';
-  static const String _overdue = 'jobs.filter.overdue';
-  static const String _archive = 'jobs.filter.archive';
-  static const Set<String> keys = {
-    _status,
-    _practitioner,
-    _prosthetist,
-    _rework,
-    _overdue,
-    _archive,
-  };
+  /// Keeps the development copy's preferences apart (`dev.`).
+  final String prefix;
+
+  String get _status => '${prefix}jobs.filter.status';
+  String get _practitioner => '${prefix}jobs.filter.practitioner';
+  String get _prosthetist => '${prefix}jobs.filter.prosthetist';
+  String get _rework => '${prefix}jobs.filter.rework';
+  String get _overdue => '${prefix}jobs.filter.overdue';
+  String get _archive => '${prefix}jobs.filter.archive';
+  Set<String> get keys => _keysFor(prefix);
 
   final SharedPreferencesWithCache _prefs;
 
-  static Future<PreferencesJobFilterMemory> create() async =>
-      PreferencesJobFilterMemory(
-        await SharedPreferencesWithCache.create(
-          cacheOptions: const SharedPreferencesWithCacheOptions(
-            allowList: keys,
-          ),
+  static Future<PreferencesJobFilterMemory> create({String prefix = ''}) async {
+    return PreferencesJobFilterMemory(
+      await SharedPreferencesWithCache.create(
+        cacheOptions: SharedPreferencesWithCacheOptions(
+          allowList: _keysFor(prefix),
         ),
-      );
+      ),
+      prefix: prefix,
+    );
+  }
+
+  static Set<String> _keysFor(String prefix) => {
+    for (final name in const [
+      'status',
+      'practitioner',
+      'prosthetist',
+      'rework',
+      'overdue',
+      'archive',
+    ])
+      '${prefix}jobs.filter.$name',
+  };
 
   @override
   JobFilter? load() {
