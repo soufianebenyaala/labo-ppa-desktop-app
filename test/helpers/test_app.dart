@@ -8,6 +8,7 @@ import 'package:labo_ppa/core/database/app_database.dart';
 import 'package:labo_ppa/core/utils/app_paths.dart';
 import 'package:labo_ppa/core/utils/clock.dart';
 import 'package:labo_ppa/core/utils/id_generator.dart';
+import 'package:labo_ppa/features/jobs/domain/repositories/job_filter_memory.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_files.dart';
@@ -43,6 +44,7 @@ Future<AppDatabase> pumpFullApp(
     fileDialogs: fileDialogs ?? FakeFileDialogs(),
     folderOpener: folderOpener ?? FakeFolderOpener(),
     printer: FakeDocumentPrinter(),
+    jobFilterMemory: InMemoryJobFilterMemory(),
   );
   addTearDown(() async {
     // Unmount first so stream subscriptions are cancelled, then let drift's

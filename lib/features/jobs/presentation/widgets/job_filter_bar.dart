@@ -10,9 +10,12 @@ import '../job_labels.dart';
 
 /// Search fields and filters above the dossier table.
 class JobFilterBar extends StatelessWidget {
-  const JobFilterBar({required this.state, super.key});
+  const JobFilterBar({required this.state, this.searchFocus, super.key});
 
   final JobListState state;
+
+  /// Focus of the number search field (Ctrl+F).
+  final FocusNode? searchFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +37,7 @@ class JobFilterBar extends StatelessWidget {
         SizedBox(
           width: 190,
           child: TextFormField(
+            focusNode: searchFocus,
             initialValue: filter.numberQuery,
             decoration: const InputDecoration(
               labelText: 'N° de dossier',

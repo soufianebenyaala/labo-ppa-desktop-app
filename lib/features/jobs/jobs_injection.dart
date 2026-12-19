@@ -27,6 +27,7 @@ void registerJobsFeature(GetIt sl) {
         team: sl(),
         clock: sl(),
         initialFilter: filter,
+        memory: sl(),
       ),
     )
     ..registerFactoryParam<JobFormCubit, String?, void>(

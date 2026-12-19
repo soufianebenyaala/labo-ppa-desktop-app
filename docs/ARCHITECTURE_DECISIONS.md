@@ -146,3 +146,7 @@ All entries below were **Accepted** on 2026-12-16 when the plan was approved.
 - **Decision**: Excel export and the import template use the `excel` package with the prototype's layout (title row 1, summary row 2, column titles row 4), so an export re-imports with no change (tested). PDF uses `pdf` with the app's own font embedded (accents, no download); printing goes through `printing` (Windows print dialog, including "Microsoft Print to PDF") behind a `DocumentPrinter` interface. `excel` requires `equatable` 2.x, so the project uses `equatable ^2.0.7` instead of 3.x; the API we use is the same.
 - **Consequences**: no network use; the print step needs a manual check on Windows (EXP-03).
 
+
+## ADR-033 — Remembered list filters in `shared_preferences`
+- **Decision**: the Dossiers list remembers its status, practitioner, prosthetist, rework, overdue and archive filters (not the free-text searches) through a domain `JobFilterMemory` interface. The Windows implementation uses `SharedPreferencesWithCache` with an allow-list of `jobs.filter.*` keys (a local JSON file in the app-data folder). They are UI preferences, so they stay out of the SQLite database and its backups. If the preferences file cannot be opened, the app logs a warning and keeps filters in memory for the session. A link with filters in its address (dashboard drill-down, team member count) always wins over the remembered filter.
+- **Consequences**: no network use; losing the preferences file only resets the filters. Column widths are not stored because the table's columns are fixed.

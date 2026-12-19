@@ -247,12 +247,13 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: no code path deletes a dossier.
 - **Testing**: use case + repository tests.
 
-### JOB-09 — Desktop productivity shortcuts · P3
+### JOB-09 — Desktop productivity shortcuts · P3 · ✅ DONE
 - **Description**: Ctrl+N new dossier, Ctrl+F focus search, Enter opens selected row, remembered column widths and last filters (shared_preferences).
 - **Dependencies**: JOB-06.
 - **Files**: `f/jobs/presentation/**`.
 - **Acceptance**: shortcuts documented in the user guide.
 - **Testing**: widget tests for shortcuts.
+- **Note**: column widths are not remembered: the dossier table uses fixed columns that cannot be resized, so there is nothing to store. Enter/Space opens the focused row (rows are focusable).
 
 ---
 
@@ -489,7 +490,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: no unhandled state; no English text in the UI.
 - **Testing**: itself.
 
-### TEST-05 — Upgrade test MVP → V1 · P1
+### TEST-05 — Upgrade test MVP → V1 · P1 · ✅ DONE
 - **Description**: open an MVP-era database with the V1 build; verify migrations and data.
 - **Dependencies**: DB-04, PKG-02.
 - **Files**: `test/core/database/migration_test.dart`.
@@ -500,7 +501,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Windows packaging
 
-### PKG-01 — App identity and MSIX configuration · P1 · MVP
+### PKG-01 — App identity and MSIX configuration · P1 · MVP · ✅ DONE
 - **Description**: app icon, publisher/company names (determines app-data folder), version, `msix` config (capabilities: none beyond file access through pickers; no `internetClient`).
 - **Dependencies**: SET-01.
 - **Files**: `pubspec.yaml` (msix_config), `windows/runner/resources/app_icon.ico`.
@@ -515,21 +516,21 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: installs and runs offline on Windows 10 and 11.
 - **Testing**: manual checklist.
 
-### PKG-03 — Production signing · P2
+### PKG-03 — Production signing · P2 · ⏸ BLOCKED (decision needed: purchased code-signing certificate vs. internal certificate; see docs/INSTALLATION.md §8)
 - **Description**: choose code-signing approach (purchased certificate vs. internal) — decision needed from you.
 - **Dependencies**: PKG-02.
 - **Files**: build scripts, `docs/RELEASE.md`.
 - **Acceptance**: no SmartScreen/installation trust warnings on target machines.
 - **Testing**: install on a clean machine.
 
-### PKG-04 — Versioning and release notes · P2
+### PKG-04 — Versioning and release notes · P2 · ✅ DONE
 - **Description**: semantic versioning, `CHANGELOG.md`, version shown in Paramètres.
 - **Dependencies**: PKG-01.
 - **Files**: `CHANGELOG.md`, `pubspec.yaml`.
 - **Acceptance**: version consistent across pubspec, MSIX and UI.
 - **Testing**: unit test reading version info.
 
-### PKG-05 — French user guide · P3
+### PKG-05 — French user guide · P3 · 🔎 WRITTEN, awaiting your review (docs/GUIDE_UTILISATEUR.md)
 - **Description**: short guide: daily workflow, backup/restore, import/export, shortcuts.
 - **Dependencies**: Phases 7–9.
 - **Files**: `docs/GUIDE_UTILISATEUR.md`.

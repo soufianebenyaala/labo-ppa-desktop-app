@@ -46,6 +46,7 @@ dependencies:
   path_provider: ^2.1.6
   pdf: ^3.12.0
   printing: ^5.14.3
+  shared_preferences: ^2.5.6
   sqlite3: ^3.9.3
   uuid: ^4.7.0
 
@@ -66,6 +67,7 @@ dev_dependencies:
   drift_dev: ^2.36.0
   build_runner: ^2.17.2
   msix: ^3.18.0
+  shared_preferences_platform_interface: ^2.4.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

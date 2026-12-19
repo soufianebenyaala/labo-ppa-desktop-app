@@ -15,6 +15,8 @@ import '../../features/import_export/presentation/cubit/export_cubit.dart';
 import '../../features/import_export/presentation/cubit/import_cubit.dart';
 import '../../features/import_export/presentation/pages/import_page.dart';
 import '../../features/import_export/presentation/widgets/export_dialog.dart';
+import '../../features/jobs/domain/entities/job_filter.dart';
+import '../../features/jobs/domain/repositories/job_filter_memory.dart';
 import '../../features/jobs/presentation/cubit/job_details_cubit.dart';
 import '../../features/jobs/presentation/cubit/job_form_cubit.dart';
 import '../../features/jobs/presentation/cubit/job_list_cubit.dart';
@@ -47,7 +49,10 @@ Widget buildDestinationPage(AppDestination destination, GoRouterState state) {
         // A new key per query string recreates the Cubit with its filter.
         key: ValueKey(state.uri.query),
         create: (_) => sl<JobListCubit>(
-          param1: JobRoutes.filterFrom(state.uri.queryParameters),
+          // Without parameters, the last filters used on this computer.
+          param1: state.uri.queryParameters.isEmpty
+              ? sl<JobFilterMemory>().load() ?? const JobFilter()
+              : JobRoutes.filterFrom(state.uri.queryParameters),
         )..start(),
         child: JobsPage(
           onImport: () => context.go(JobRoutes.import),

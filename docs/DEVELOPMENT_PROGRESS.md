@@ -4,7 +4,7 @@ _Last updated: 2026-12-19_
 
 ## Current phase
 
-**Phase 6 — MVP hardening and packaging.** Phases 0 to 5 are complete. Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them.
+**All phases implemented (0 to 10).** Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them. What remains needs you: two manual checks on a Windows PC (PKG-02 install, EXP-03 printing), a decision on production signing (PKG-03) and your review of the user guide (PKG-05).
 
 ## Task board
 
@@ -45,24 +45,35 @@ _Last updated: 2026-12-19_
 - [x] DASH-02 — Tableau de bord page: 6 KPI cards, deliveries due within 7 days, 10 latest dossiers, workload per active prosthetist, live updates
 - [x] DASH-03 — KPI drill-down to the filtered dossier list (status, overdue, rework via the URL)
 - [x] BAK-01 … BAK-08 — Versioned JSON backups (SHA-256), manual backup, automatic daily copy with retention and visible failure, file inspection with precise French reasons, restore by merge or replace (one transaction, JSON + database safety copies, double confirmation), prototype JSON import (ADR-028)
+- [x] TEST-01 … TEST-04 — Shared test helpers; persistence after restart (all five tables compared after reopening and after a restore); performance check on 10,000 dossiers / 100,000 history rows (list filter ~130 ms, dashboard ~210 ms, backup ~3.5 s on the CI-class Linux box); every page opens without error and in French, with empty states
+- [x] PKG-01 — App identity (name, icon) and MSIX configuration; CI builds the `labo-ppa-msix` artifact (no network capability declared, no certificate in the repository) (ADR-029)
+- [x] STAT-01 … STAT-03 — Statistics calculator and Statistiques page: periods (all, month, quarter, year, custom on the reception date), by status, practitioner, prosthetist and type, type matrix, rework rate and reasons, overdue per person (ADR-030)
+- [x] IMP-01 … IMP-05 — CSV and XLSX readers (1904 dates, old .xls refused with a clear message), header detection, import plan with preview, three modes, one-transaction apply with safety backup and undo, wizard page and template (ADR-031)
+- [x] EXP-01, EXP-02 — Excel export (prototype layout, re-imports unchanged, Historique sheet) and A4 landscape PDF report with the embedded app font (ADR-032)
+- [x] TEST-05 — Upgrade test: rows written with the frozen v1 schema are read by the current `AppDatabase`, history triggers still active
+- [x] JOB-09 — Ctrl+F focuses the dossier-number search (Ctrl+N already present, Enter/Space opens the focused row); list filters remembered across navigation and restarts (ADR-033)
+- [x] PKG-04 — `CHANGELOG.md` for 1.0.0; version kept equal in pubspec, MSIX and Paramètres by a test
 ### IN PROGRESS
 - [ ] _none_
 
 ### BLOCKED
-- [ ] _none_
+- [ ] PKG-02 — manual install test on Windows 10/11
+- [ ] EXP-03 — manual print check (code and tests done)
+- [ ] PKG-03 — decision needed: production signing certificate
+- [ ] PKG-05 — guide written, awaiting your review
 
 ### TODO (next up, in order)
-- [ ] Phase 6: TEST-01 … TEST-04, PKG-01, PKG-02
-- [ ] Phase 7: STAT-01 … STAT-03
-- [ ] Phase 8: IMP-01 … IMP-05
-- [ ] Phase 9: EXP-01 … EXP-03
-- [ ] Phase 10: PKG-03 … PKG-05, TEST-05
+- [ ] _none: every task is done, blocked on a manual check or decision, or awaiting your review_
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**TEST-01 — Shared fixtures and test helpers** (Phase 6).
+Nothing left to implement. To finish 1.0.0:
+1. **PKG-02**: install the CI artifact on a Windows 10 and a Windows 11 PC and tick the checklist in `docs/INSTALLATION.md` §7.
+2. **EXP-03**: print the report once on a real printer (or "Microsoft Print to PDF").
+3. **PKG-03**: choose how to sign the package (purchased code-signing certificate (yearly cost, no warning on any PC); or an internal certificate installed once on each lab PC, free).
+4. **PKG-05**: review `docs/GUIDE_UTILISATEUR.md`.
 
 ## Notes
 
@@ -88,6 +99,8 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 | Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
 ## Checks performed
+
+Phases 6–10 (2026-12-19): `dart format`: clean. `flutter analyze`: no issues. `flutter test --exclude-tags performance`: 264 tests passed; the performance test (tag `performance`) passed when run separately. CI (Windows) passed on the Phase 5, 6 and 7 commits, including the MSIX build. Not run: the app on a real Windows desktop (install, printer, file dialogs); these are the manual checks above.
 
 Phase 5 (2026-12-19): `dart format`: clean. `flutter analyze`: no issues. `flutter test`: 217 tests passed (codec round trip and tampered/truncated/future files; unknown references; prototype fixture with every dossier, person and log line accounted for; replace with safety copies; failed replace leaves rows and triggers unchanged; merge with renumbering; daily copy retention; `BackupStatusCubit` and `RestoreCubit`; restore page double confirmation). Not run: real Windows file dialogs (CI builds Windows but does not click through them).
 

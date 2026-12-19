@@ -10,6 +10,7 @@ import '../../../team/domain/repositories/team_repository.dart';
 import '../../domain/entities/job_filter.dart';
 import '../../domain/entities/job_list_item.dart';
 import '../../domain/entities/job_status.dart';
+import '../../domain/repositories/job_filter_memory.dart';
 import '../../domain/repositories/job_repository.dart';
 import 'job_list_state.dart';
 
@@ -20,6 +21,7 @@ class JobListCubit extends Cubit<JobListState> {
     required this._team,
     required Clock clock,
     JobFilter initialFilter = const JobFilter(),
+    this._memory,
     this.searchDebounce = const Duration(milliseconds: 250),
   }) : super(
          JobListState(today: LocalDate.today(clock), filter: initialFilter),
@@ -27,6 +29,7 @@ class JobListCubit extends Cubit<JobListState> {
 
   final JobRepository _jobs;
   final TeamRepository _team;
+  final JobFilterMemory? _memory;
   final Duration searchDebounce;
 
   StreamSubscription<List<JobListItem>>? _jobsSub;
@@ -101,6 +104,9 @@ class JobListCubit extends Cubit<JobListState> {
     }
     emit(state.copyWith(filter: filter));
     _subscribe();
+    // Remembering filters is a convenience: a failure must not disturb
+    // the list.
+    unawaited(_memory?.save(filter).catchError((Object _) {}));
   }
 
   void _subscribe() {

@@ -182,4 +182,58 @@ void main() {
     expect(find.text('1 dossier(s)'), findsOneWidget);
     expect(find.text('PPA-0002'), findsOneWidget);
   });
+
+  testWidgets('Ctrl+F focuses the number search, Ctrl+N opens the form', (
+    tester,
+  ) async {
+    await pumpFullApp(tester, location: AppDestination.jobs.path);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    final field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.widgetWithText(TextFormField, 'N° de dossier'),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.focusNode.hasFocus, isTrue);
+
+    // Ctrl+N still works while typing in the search field.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('PPA-0001'), findsOneWidget);
+  });
+
+  testWidgets('filters are remembered when coming back to the list', (
+    tester,
+  ) async {
+    Future<void> seed() async {
+      await sl<CreateJob>()(
+        testDraft(patient: 'Hélène', expected: LocalDate(2027, 1, 1)),
+      );
+      await sl<CreateJob>()(testDraft(number: 'PPA-0002', patient: 'Marc'));
+    }
+
+    await pumpFullApp(
+      tester,
+      location: AppDestination.jobs.path,
+      seed: seed,
+      now: DateTime(2027, 1, 10),
+    );
+    await tester.tap(find.text('En retard seulement'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 dossier(s)'), findsOneWidget);
+
+    await tester.tap(find.text(AppDestination.dashboard.label).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppDestination.jobs.label).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 dossier(s)'), findsOneWidget);
+    expect(find.text('Hélène'), findsOneWidget);
+  });
 }

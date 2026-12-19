@@ -15,8 +15,8 @@ import '../job_routes.dart';
 import '../widgets/job_filter_bar.dart';
 import '../widgets/job_table.dart';
 
-/// "Dossiers" page.
-class JobsPage extends StatelessWidget {
+/// "Dossiers" page. Ctrl+N: new dossier; Ctrl+F: search by number.
+class JobsPage extends StatefulWidget {
   const JobsPage({this.onImport, this.onExport, super.key});
 
   /// Opens "Importer depuis Excel".
@@ -26,11 +26,28 @@ class JobsPage extends StatelessWidget {
   final VoidCallback? onExport;
 
   @override
+  State<JobsPage> createState() => _JobsPageState();
+}
+
+class _JobsPageState extends State<JobsPage> {
+  final FocusNode _searchFocus = FocusNode(debugLabel: 'dossier search');
+
+  @override
+  void dispose() {
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     void newJob() => context.go(JobRoutes.create);
+    final onImport = widget.onImport;
+    final onExport = widget.onExport;
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyN, control: true): newJob,
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+            _searchFocus.requestFocus,
       },
       child: Focus(
         autofocus: true,
@@ -65,7 +82,7 @@ class JobsPage extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(28, 0, 28, 12),
-                child: JobFilterBar(state: state),
+                child: JobFilterBar(state: state, searchFocus: _searchFocus),
               ),
               if (state.filter.memberId case final memberId?)
                 Padding(
