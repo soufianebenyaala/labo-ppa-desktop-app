@@ -61,6 +61,7 @@ dev_dependencies:
   mocktail: ^1.0.5
   drift_dev: ^2.36.0
   build_runner: ^2.17.2
+  msix: ^3.18.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -80,3 +81,19 @@ flutter:
           weight: 600
         - asset: assets/fonts/InstrumentSans-Bold.ttf
           weight: 700
+
+# Windows package (PKG-01). `dart run msix:create` after `flutter build
+# windows`. No network capability: only runFullTrust, which the plugin adds
+# for every desktop app. No certificate is stored in the repository: pass
+# --certificate-path/--certificate-password when building (see
+# docs/INSTALLATION.md).
+msix_config:
+  display_name: Labo PPA – Suivi des travaux
+  publisher_display_name: Labo PPA
+  identity_name: LaboPPA.SuiviDesTravaux
+  msix_version: 1.0.0.0
+  logo_path: assets/branding/app_icon.png
+  capabilities: ""
+  languages: fr-fr
+  build_windows: false
+  install_certificate: false

@@ -47,6 +47,14 @@ void main() {
       multiLine: true,
     ).firstMatch(pubspec)!.group(1);
     expect(AppConstants.appVersion, version);
+    // The MSIX package version is the same, with a fourth digit.
+    final msix = RegExp(
+      r'^\s+msix_version:\s*([0-9.]+)',
+      multiLine: true,
+    ).firstMatch(pubspec)!.group(1);
+    expect(msix, '$version.0');
+    // No network capability in the package (offline application).
+    expect(pubspec, isNot(contains('internetClient')));
   });
 
   test('formatFileSize uses French units', () async {

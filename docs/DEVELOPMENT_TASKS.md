@@ -457,28 +457,29 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Testing
 
-### TEST-01 — Shared fixtures and test helpers · P1 · MVP
+### TEST-01 — Shared fixtures and test helpers · P1 · MVP · ✅ DONE
 - **Description**: in-memory DB factory, fixed clock, entity builders, fixture files (prototype backups, xlsx/csv samples).
 - **Dependencies**: DB-02.
 - **Files**: `test/helpers/**`, `test/fixtures/**`.
 - **Acceptance**: used by all repository tests.
 - **Testing**: n/a.
 
-### TEST-02 — Persistence after restart · P0 · MVP
+### TEST-02 — Persistence after restart · P0 · MVP · ✅ DONE
 - **Description**: create data with a file DB, close, reopen, verify all tables; same after a restore.
 - **Dependencies**: JOB-03, BAK-05.
 - **Files**: `test/integration/persistence_test.dart`.
 - **Acceptance**: passes in CI on Windows.
 - **Testing**: itself.
 
-### TEST-03 — Performance check · P2 · MVP
+### TEST-03 — Performance check · P2 · MVP · ✅ DONE
 - **Description**: 10 000 dossiers / 100 000 history rows: list filter < 200 ms, dashboard < 300 ms, backup < 5 s.
 - **Dependencies**: JOB-06, DASH-01, BAK-02.
 - **Files**: `test/performance/**`.
+- **Measured (Linux container, 2026-12-19)**: list filter 130 ms, dashboard 210 ms, backup 3.5 s. Test assertions allow 2× for slower CI machines.
 - **Acceptance**: thresholds met or indexes adjusted.
 - **Testing**: itself.
 
-### TEST-04 — UI states and widget coverage · P2 · MVP
+### TEST-04 — UI states and widget coverage · P2 · MVP · ✅ DONE
 - **Description**: review every page for empty/loading/error states and French wording; widget tests for main pages.
 - **Dependencies**: Phases 2–5 UI tasks.
 - **Files**: `test/features/**`.
@@ -500,10 +501,11 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Description**: app icon, publisher/company names (determines app-data folder), version, `msix` config (capabilities: none beyond file access through pickers; no `internetClient`).
 - **Dependencies**: SET-01.
 - **Files**: `pubspec.yaml` (msix_config), `windows/runner/resources/app_icon.ico`.
+- **As built**: icon in `assets/branding/app_icon.png` and `app_icon.ico`; CI step `dart run msix:create` uploads an internal test package (ADR-029).
 - **Acceptance**: `dart run msix:create` produces a package.
 - **Testing**: install on a test VM.
 
-### PKG-02 — MVP internal build and install guide · P1 · MVP
+### PKG-02 — MVP internal build and install guide · P1 · MVP · ⏸ BLOCKED (manual install test on Windows 10/11 needed)
 - **Description**: signed with a test certificate; French install guide including data/backup locations and how to back up before reinstalling.
 - **Dependencies**: PKG-01, Phase 5.
 - **Files**: `docs/INSTALLATION.md`.

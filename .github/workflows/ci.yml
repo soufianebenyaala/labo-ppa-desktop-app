@@ -46,3 +46,16 @@ jobs:
 
       - name: Build Windows release
         run: flutter build windows --release
+
+      # Internal test package, signed with the msix plugin's test
+      # certificate (PKG-01/PKG-02). Not for production (PKG-03).
+      - name: Create MSIX package
+        run: dart run msix:create --build-windows false
+
+      - name: Upload MSIX package
+        uses: actions/upload-artifact@v4
+        with:
+          name: labo-ppa-msix
+          path: build/windows/x64/runner/Release/*.msix
+          if-no-files-found: error
+          retention-days: 14
