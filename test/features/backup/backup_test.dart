@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:labo_ppa/core/constants/app_constants.dart';
 import 'package:labo_ppa/core/constants/settings_keys.dart';
 import 'package:labo_ppa/core/database/app_database.dart';
 import 'package:labo_ppa/core/errors/failures.dart';
@@ -95,7 +96,7 @@ void main() {
       expect(preview.format, BackupFormat.v1);
       expect(preview.data.jobs, hasLength(2));
       expect(preview.data.historyCount, 2);
-      expect(preview.appVersion, '1.0.0');
+      expect(preview.appVersion, AppConstants.appVersion);
       expect(preview.mergePlan.skippedJobs, 2); // same data: nothing new
     });
 

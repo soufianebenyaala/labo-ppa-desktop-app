@@ -519,7 +519,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 ### PKG-03 — Production signing · P2 · ⏸ BLOCKED (decision needed: purchased code-signing certificate vs. internal certificate; see docs/INSTALLATION.md §8)
 - **Description**: choose code-signing approach (purchased certificate vs. internal) — decision needed from you.
 - **Dependencies**: PKG-02.
-- **Files**: build scripts, `docs/RELEASE.md`.
+- **Files**: build scripts, `docs/RELEASE.md` (release steps written; signing choice still open).
 - **Acceptance**: no SmartScreen/installation trust warnings on target machines.
 - **Testing**: install on a clean machine.
 

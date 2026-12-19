@@ -47,6 +47,16 @@ jobs:
       - name: Build Windows release
         run: flutter build windows --release
 
+      # Portable build: the Release folder, run labo_ppa.exe directly
+      # (no installer, no certificate). Uploaded before the MSIX is added.
+      - name: Upload portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: labo-ppa-portable
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: error
+          retention-days: 14
+
       # Internal test package, signed with the msix plugin's test
       # certificate (PKG-01/PKG-02). Not for production (PKG-03).
       - name: Create MSIX package
