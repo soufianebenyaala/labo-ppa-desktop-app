@@ -4,6 +4,10 @@ import 'package:logger/logger.dart';
 import '../../core/database/app_database.dart';
 import '../../core/utils/app_paths.dart';
 import '../../core/utils/clock.dart';
+import '../../core/utils/id_generator.dart';
+import '../../features/prosthesis_types/prosthesis_types_injection.dart';
+import '../../features/settings/settings_injection.dart';
+import '../../features/team/team_injection.dart';
 
 /// Service locator for the whole application.
 final GetIt sl = GetIt.instance;
@@ -18,12 +22,17 @@ Future<void> configureDependencies({
   required Logger logger,
   required AppDatabase database,
   Clock clock = const SystemClock(),
+  IdGenerator ids = const UuidIdGenerator(),
 }) async {
   sl
     ..registerSingleton<AppPaths>(paths)
     ..registerSingleton<Logger>(logger)
     ..registerSingleton<Clock>(clock)
+    ..registerSingleton<IdGenerator>(ids)
     ..registerSingleton<AppDatabase>(database, dispose: (db) => db.close());
+  registerSettingsFeature(sl);
+  registerTeamFeature(sl);
+  registerProsthesisTypesFeature(sl);
 }
 
 /// Removes every registration and closes the database (used at exit and

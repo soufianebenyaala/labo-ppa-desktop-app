@@ -1,16 +1,22 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../core/widgets/coming_soon_page.dart';
 import '../../core/widgets/not_found_page.dart';
 import '../shell/app_shell.dart';
 import 'app_destination.dart';
+import 'destination_pages.dart';
 
 /// Builds the application router: one shell (permanent sidebar) containing
 /// a route per [AppDestination].
 ///
 /// Pages are replaced by their feature implementation as each phase is
 /// delivered; until then they show an explicit "à venir" state.
-GoRouter createAppRouter({String? initialLocation}) {
+///
+/// [pageFor] builds each destination page; tests can replace it.
+GoRouter createAppRouter({
+  String? initialLocation,
+  Widget Function(AppDestination destination) pageFor = buildDestinationPage,
+}) {
   return GoRouter(
     initialLocation: initialLocation ?? AppDestination.dashboard.path,
     redirect: (context, state) =>
@@ -26,10 +32,7 @@ GoRouter createAppRouter({String? initialLocation}) {
               path: destination.path,
               pageBuilder: (context, state) => NoTransitionPage<void>(
                 key: state.pageKey,
-                child: ComingSoonPage(
-                  title: destination.label,
-                  plannedContent: destination.plannedContent,
-                ),
+                child: pageFor(destination),
               ),
             ),
         ],

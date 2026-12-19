@@ -1,0 +1,46 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:labo_ppa/app/app.dart';
+import 'package:labo_ppa/app/di/injection.dart';
+import 'package:labo_ppa/app/router/app_router.dart';
+import 'package:labo_ppa/core/database/app_database.dart';
+import 'package:labo_ppa/core/utils/app_paths.dart';
+import 'package:labo_ppa/core/utils/clock.dart';
+import 'package:labo_ppa/core/utils/id_generator.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'test_database.dart';
+import 'test_logger.dart';
+
+/// Configures DI with an in-memory database and pumps the full app at
+/// [location]. Returns the database for assertions.
+Future<AppDatabase> pumpFullApp(
+  WidgetTester tester, {
+  required String location,
+  DateTime? now,
+}) async {
+  tester.view.physicalSize = const Size(1440, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final db = createTestDatabase();
+  await configureDependencies(
+    paths: AppPaths(supportDirectory: Directory.systemTemp),
+    logger: silentLogger,
+    database: db,
+    clock: FixedClock(now ?? DateTime(2027, 1, 5, 9)),
+    ids: SequentialIdGenerator('id'),
+  );
+  addTearDown(() async {
+    // Unmount first so stream subscriptions are cancelled, then let drift's
+    // cleanup timers run before the database is closed.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+    await resetDependencies();
+  });
+  await tester.pumpWidget(
+    LaboPpaApp(router: createAppRouter(initialLocation: location)),
+  );
+  await tester.pumpAndSettle();
+  return db;
+}

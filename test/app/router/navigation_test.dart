@@ -10,7 +10,13 @@ Future<void> _pumpApp(WidgetTester tester, {String? initialLocation}) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    LaboPpaApp(router: createAppRouter(initialLocation: initialLocation)),
+    LaboPpaApp(
+      router: createAppRouter(
+        initialLocation: initialLocation,
+        pageFor: (d) =>
+            ComingSoonPage(title: d.label, plannedContent: d.plannedContent),
+      ),
+    ),
   );
   await tester.pumpAndSettle();
 }

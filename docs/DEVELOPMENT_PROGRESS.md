@@ -25,6 +25,8 @@ _Last updated: 2026-12-19_
 - [x] DB-07 — Text normalizer (prototype `nrm`/`pkN`), `LocalDate` formatting
 - [x] DB-02 — Database opened at startup from `%APPDATA%\Labo PPA\Labo PPA\labo_ppa.sqlite` on a background isolate (WAL, foreign keys, busy timeout); unsafe folders refused; French startup error screen that never touches the file; registered in GetIt, closed on exit
 
+- [x] TEAM-01 … TEAM-03 — Team domain (validation, similar-name warning), Drift repository without delete, Équipe page (two panels, add/rename/activate/deactivate, confirmation when dossiers are linked, inactive filter); operator follows a rename and falls back to Chef de laboratoire on deactivation
+- [x] TYPE-01 … TYPE-03 — Types repository (unique normalised label, reorder), Types de prothèses page, `buildTypeOptions` keeping a dossier's historical label
 ### IN PROGRESS
 - [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
 
@@ -32,13 +34,13 @@ _Last updated: 2026-12-19_
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] TEAM-01 … TEAM-03, TYPE-01 … TYPE-03, SET-08 (Phase 2)
+- [ ] SET-08 (Phase 2), then Phase 3: JOB-01 … JOB-08, HIST-01 … HIST-03, TEAM-04
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**TEAM-01 — Team domain** (Phase 2), followed by the rest of Phase 2.
+**SET-08 — Settings page and operator selector**, then Phase 3 (dossiers).
 
 ## Notes
 
@@ -64,6 +66,11 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 | Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
 ## Checks performed
+
+TEAM-01…03, TYPE-01…03 (2026-12-19):
+- `dart format lib test`: clean. `flutter analyze`: no issues.
+- `flutter test`: 133 tests passed (repository, use case, Cubit and page widget tests on in-memory SQLite).
+- Inactive members excluded from assignment pickers will be verified with the dossier form (JOB-05).
 
 DB-02 (2026-12-19):
 - `dart format lib test`: clean.

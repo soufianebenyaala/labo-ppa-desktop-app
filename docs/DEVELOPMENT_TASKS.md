@@ -134,21 +134,21 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Team
 
-### TEAM-01 — Team domain · P0 · MVP
+### TEAM-01 — Team domain · P0 · MVP · ✅ DONE
 - **Description**: `TeamMember`, `TeamRole`, `TeamRepository` contract, use cases create/rename/set active/list. Name trimmed and non-empty. Duplicate names: warn but allow (prototype allows; confirm).
 - **Dependencies**: DB-07.
 - **Files**: `f/team/domain/**`.
 - **Acceptance**: domain has no Flutter/Drift imports.
 - **Testing**: use case unit tests with mocked repository.
 
-### TEAM-02 — Team data layer · P0 · MVP
+### TEAM-02 — Team data layer · P0 · MVP · ✅ DONE
 - **Description**: Drift DAO, model ↔ entity mapper, repository implementation; no delete method.
 - **Dependencies**: TEAM-01, DB-02.
 - **Files**: `f/team/data/**`.
 - **Acceptance**: deactivation keeps the row and all job references.
 - **Testing**: repository tests on in-memory DB.
 
-### TEAM-03 — Équipe page · P0 · MVP
+### TEAM-03 — Équipe page · P0 · MVP · ✅ DONE
 - **Description**: two panels/tables (Prothésistes, Praticiens) with add, rename, activate/deactivate (confirmation when dossiers are linked, as in the prototype), inactive members shown greyed in a separate filter.
 - **Dependencies**: TEAM-02, SET-07.
 - **Files**: `f/team/presentation/**`.
@@ -166,21 +166,21 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Prosthesis types
 
-### TYPE-01 — Types domain and data · P0 · MVP
+### TYPE-01 — Types domain and data · P0 · MVP · ✅ DONE
 - **Description**: entity, repository contract and Drift implementation; create/rename/activate/deactivate; uniqueness on normalised label.
 - **Dependencies**: DB-03, DB-07.
 - **Files**: `f/prosthesis_types/domain/**`, `f/prosthesis_types/data/**`.
 - **Acceptance**: renaming a type does not change `upper_type_label`/`lower_type_label` of existing dossiers.
 - **Testing**: repository tests incl. rename isolation and duplicate refusal ("PPA Résine" vs "ppa resine").
 
-### TYPE-02 — Types de prothèses page · P1 · MVP
+### TYPE-02 — Types de prothèses page · P1 · MVP · ✅ DONE
 - **Description**: list with add, rename, deactivate (confirmation), reactivate, reorder (sort order).
 - **Dependencies**: TYPE-01, SET-07.
 - **Files**: `f/prosthesis_types/presentation/**`.
 - **Acceptance**: deactivated types hidden from new dossiers but kept on old ones.
 - **Testing**: `ProsthesisTypesCubit` bloc tests.
 
-### TYPE-03 — Type options for the dossier form · P1 · MVP
+### TYPE-03 — Type options for the dossier form · P1 · MVP · ✅ DONE
 - **Description**: provide active types plus the dossier's current historical label when it is inactive/renamed (prototype `tOpts`, L291), plus "Aucune".
 - **Dependencies**: TYPE-01.
 - **Files**: `f/prosthesis_types/domain/usecases/get_type_options.dart`.
