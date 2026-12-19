@@ -54,7 +54,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: every entry navigates; selected entry highlighted; unknown routes show a French not-found page. (Deep links such as `/jobs/:id` are delivered with JOB-07.)
 - **Testing**: widget test navigating through all entries.
 
-### SET-07 — Shared desktop widgets · P1 · MVP
+### SET-07 — Shared desktop widgets · P1 · MVP · ✅ DONE
 - **Description**: `PageHeader`, `AppCard`, `AppDataTable` (sortable columns, row click, keyboard Enter), `EmptyState`, `LoadingState`, `ErrorState`, `ConfirmDialog` (destructive variant requiring explicit confirmation), `StatusTag`, `ReworkTag`, `KpiCard`, `HorizontalBar`.
 - **Dependencies**: SET-05.
 - **Files**: `lib/core/widgets/*.dart`.
@@ -283,21 +283,21 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Dashboard
 
-### DASH-01 — Dashboard summary query · P1 · MVP
+### DASH-01 — Dashboard summary query · P1 · MVP · ✅ DONE
 - **Description**: aggregated SQL for non-archived dossiers: total, received, in progress, completed, overdue, rework; 10 most recent; upcoming deliveries (not completed, due within 7 days, including today); workload per active prosthetist (non-completed dossiers).
 - **Dependencies**: JOB-03.
 - **Files**: `f/dashboard/domain/**`, `f/dashboard/data/**`.
 - **Acceptance**: same overdue rule as JOB-01.
 - **Testing**: repository tests with a fixed clock and fixture data.
 
-### DASH-02 — Tableau de bord page · P1 · MVP
+### DASH-02 — Tableau de bord page · P1 · MVP · ✅ DONE
 - **Description**: KPI cards, recent dossiers table, upcoming deliveries table, workload bars; loading/empty/error states.
 - **Dependencies**: DASH-01, SET-07.
 - **Files**: `f/dashboard/presentation/**`.
 - **Acceptance**: live update after a dossier change.
 - **Testing**: `DashboardCubit` tests; widget test.
 
-### DASH-03 — Dashboard drill-down · P2 · MVP
+### DASH-03 — Dashboard drill-down · P2 · MVP · ✅ DONE
 - **Description**: clicking a KPI opens the dossier list with the matching filter.
 - **Dependencies**: DASH-02, JOB-06.
 - **Files**: `f/dashboard/presentation/**`, router.

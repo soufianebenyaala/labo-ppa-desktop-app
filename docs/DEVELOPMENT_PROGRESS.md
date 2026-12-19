@@ -4,7 +4,7 @@ _Last updated: 2026-12-19_
 
 ## Current phase
 
-**Phase 4 — Dashboard.** Phases 0 to 3 are complete. Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them.
+**Phase 5 — Backup and restore.** Phases 0 to 4 are complete. Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them.
 
 ## Task board
 
@@ -40,20 +40,24 @@ _Last updated: 2026-12-19_
 - [x] HIST-02 — History timeline (local time, operator, message)
 - [x] HIST-03 — Historique page: paginated (50 per page), date/event/number/operator filters, opens the dossier
 - [x] TEAM-04 — Member dossier count opens the list filtered on that member, archived included
+- [x] SET-07 — Shared widgets: page header, section card, empty/loading/error states, confirm and text dialogs, status tag, KPI card, horizontal bar, date field (Flutter `DataTable` used for tables, ADR-027)
+- [x] DASH-01 — Dashboard summary from non-archived dossiers (`DashboardCalculator`, same overdue rule)
+- [x] DASH-02 — Tableau de bord page: 6 KPI cards, deliveries due within 7 days, 10 latest dossiers, workload per active prosthetist, live updates
+- [x] DASH-03 — KPI drill-down to the filtered dossier list (status, overdue, rework via the URL)
 ### IN PROGRESS
-- [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
+- [ ] _none_
 
 ### BLOCKED
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] Phase 4: DASH-01 … DASH-03 (JOB-09 remembered filters is P3, after the MVP)
+- [ ] Phase 5: BAK-01 … BAK-08
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**DASH-01 — Dashboard summary query** (Phase 4).
+**BAK-01 — Backup format and serializer** (Phase 5).
 
 ## Notes
 
@@ -79,6 +83,8 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 | Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
 ## Checks performed
+
+Phase 4 (2026-12-19): `flutter analyze`: no issues. `flutter test`: 194 tests passed (calculator unit test; widget test checking that each KPI count equals the length of the list it opens; confirm dialog tests).
 
 Phase 3 (2026-12-19):
 - `dart format`: clean. `flutter analyze`: no issues.

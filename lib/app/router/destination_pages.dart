@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/coming_soon_page.dart';
 import '../../core/widgets/form_exit_guard.dart';
+import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/history/presentation/cubit/history_cubit.dart';
 import '../../features/history/presentation/pages/history_page.dart';
-import '../../features/jobs/domain/entities/job_filter.dart';
 import '../../features/jobs/presentation/cubit/job_details_cubit.dart';
 import '../../features/jobs/presentation/cubit/job_form_cubit.dart';
 import '../../features/jobs/presentation/cubit/job_list_cubit.dart';
@@ -28,16 +29,15 @@ import 'app_destination.dart';
 /// Builds the page shown for [destination], with its Cubit from GetIt.
 Widget buildDestinationPage(AppDestination destination, GoRouterState state) {
   return switch (destination) {
+    AppDestination.dashboard => BlocProvider(
+      create: (_) => sl<DashboardCubit>()..start(),
+      child: const DashboardPage(),
+    ),
     AppDestination.jobs => BlocProvider(
       // A new key per query string recreates the Cubit with its filter.
       key: ValueKey(state.uri.query),
       create: (_) => sl<JobListCubit>(
-        param1: JobFilter(
-          memberId: state.uri.queryParameters['member'],
-          archive: state.uri.queryParameters['member'] == null
-              ? ArchiveFilter.active
-              : ArchiveFilter.all,
-        ),
+        param1: JobRoutes.filterFrom(state.uri.queryParameters),
       )..start(),
       child: const JobsPage(),
     ),

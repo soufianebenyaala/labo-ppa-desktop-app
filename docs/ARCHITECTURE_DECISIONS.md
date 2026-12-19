@@ -118,3 +118,8 @@ All entries below were **Accepted** on 2026-12-16 when the plan was approved.
 ## ADR-026 — Use cases only where there is a rule; native dialogs behind interfaces
 - **Decision**: Cubits call a use case when the operation carries a business rule (validation, operator sync, active-member check). Plain setting writes with no rule (delivery delay, retention, backup folder) call the repository interface directly, which still lives in the domain layer. File dialogs (`file_picker`) and "open folder" (Windows Explorer) are wrapped in `FileDialogs` and `FolderOpener` interfaces in `core/files`, registered in GetIt and faked in tests.
 - **Consequences**: no pass-through classes; Cubits stay testable without platform channels. Everything stays local: Explorer is started as a local process, and dialogs only return local paths.
+
+## ADR-027 — Dashboard computed from the active dossier stream
+- **Context**: DASH-01 planned aggregated SQL. The dashboard must use exactly the overdue rule of the list (JOB-01) and update live.
+- **Decision**: `DashboardCubit` follows the non-archived dossier stream and the active prosthetists, and `DashboardCalculator` (pure Dart, unit-tested) computes counts, upcoming deliveries, recent dossiers and workload. Tables use Flutter's `DataTable` directly instead of a custom `AppDataTable`.
+- **Consequences**: one source of truth for "overdue"; a few milliseconds per change for thousands of dossiers. TEST-03 measures it; if it becomes slow, counts move to SQL without changing the Cubit's API.

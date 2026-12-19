@@ -7,6 +7,7 @@ import '../../core/files/folder_opener.dart';
 import '../../core/utils/app_paths.dart';
 import '../../core/utils/clock.dart';
 import '../../core/utils/id_generator.dart';
+import '../../features/dashboard/dashboard_injection.dart';
 import '../../features/history/history_injection.dart';
 import '../../features/jobs/jobs_injection.dart';
 import '../../features/prosthesis_types/prosthesis_types_injection.dart';
@@ -43,6 +44,7 @@ Future<void> configureDependencies({
   registerProsthesisTypesFeature(sl);
   registerHistoryFeature(sl);
   registerJobsFeature(sl);
+  registerDashboardFeature(sl);
 }
 
 /// Removes every registration and closes the database (used at exit and
