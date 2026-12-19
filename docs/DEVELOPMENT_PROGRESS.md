@@ -18,7 +18,7 @@ _Last updated: 2026-12-19_
 - [x] SET-01 — Flutter Windows project; `flutter build windows --release` passes in CI
 - [x] SET-09 — Windows CI (generated-code check, format, analyze, test, release build)
 - [x] DB-01 — Drift schema v1: 5 tables, CHECK/UNIQUE/FK constraints, 12 indexes, enum and date converters, `LocalDate`, minimal `AppDatabase`
-- [x] DB-02 — Database opened at startup from `%APPDATA%\\Labo PPA\\Labo PPA\\labo_ppa.sqlite` on a background isolate (WAL, foreign keys, busy timeout); unsafe folders refused; French startup error screen that never touches the file; registered in GetIt, closed on exit
+- [x] DB-02 — Database opened at startup from `%APPDATA%\Labo PPA\Labo PPA\labo_ppa.sqlite` on a background isolate (WAL, foreign keys, busy timeout); unsafe folders refused; French startup error screen that never touches the file; registered in GetIt, closed on exit
 
 ### IN PROGRESS
 - [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
