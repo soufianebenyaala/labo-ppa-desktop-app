@@ -41,7 +41,7 @@ The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Notes
 
-- **Open item — data folder name:** the database is at `%APPDATA%\Labo PPA\Labo PPA\labo_ppa.sqlite` (from `CompanyName`/`ProductName` in `windows/runner/Runner.rc`). Not yet confirmed by you; change it before the first real install if needed, because changing it later moves the data folder.
+- **Data folder (confirmed 2026-12-19):** the database is at `%APPDATA%\Labo PPA\Labo PPA\labo_ppa.sqlite` (from `CompanyName`/`ProductName` in `windows/runner/Runner.rc`). Do not change these values: it would move the data folder.
 
 ## Resolved questions (defaults approved 2026-12-16)
 
