@@ -4,7 +4,7 @@ _Last updated: 2026-12-19_
 
 ## Current phase
 
-**Phase 1 — Database foundation.** Phase 0 is complete (Windows CI build green).
+**Phase 2 — Reference data.** Phases 0 and 1 are complete. Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them.
 
 ## Task board
 
@@ -18,6 +18,11 @@ _Last updated: 2026-12-19_
 - [x] SET-01 — Flutter Windows project; `flutter build windows --release` passes in CI
 - [x] SET-09 — Windows CI (generated-code check, format, analyze, test, release build)
 - [x] DB-01 — Drift schema v1: 5 tables, CHECK/UNIQUE/FK constraints, 12 indexes, enum and date converters, `LocalDate`, minimal `AppDatabase`
+- [x] DB-03 — Six prototype prosthesis types, dossier counter and default settings seeded on creation; triggers make `job_history` append-only
+- [x] DB-04 — Schema v1 snapshot, schema-validation tests, pre-upgrade copy, refusal of newer databases, integrity check after upgrade (`docs/DATABASE_MIGRATIONS.md`)
+- [x] DB-05 — Single-instance lock (second window refused with a French message)
+- [x] DB-06 — Settings repository (operator, delivery delay, backup folder/retention, last backup)
+- [x] DB-07 — Text normalizer (prototype `nrm`/`pkN`), `LocalDate` formatting
 - [x] DB-02 — Database opened at startup from `%APPDATA%\Labo PPA\Labo PPA\labo_ppa.sqlite` on a background isolate (WAL, foreign keys, busy timeout); unsafe folders refused; French startup error screen that never touches the file; registered in GetIt, closed on exit
 
 ### IN PROGRESS
@@ -27,17 +32,13 @@ _Last updated: 2026-12-19_
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] DB-03 — Seed data and history protection triggers
-- [ ] DB-04 — Migration infrastructure
-- [ ] DB-05 — Single-instance lock
-- [ ] DB-06 — Settings storage
-- [ ] DB-07 — Text and date utilities
+- [ ] TEAM-01 … TEAM-03, TYPE-01 … TYPE-03, SET-08 (Phase 2)
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**DB-03 — Seed data and history protection triggers**: insert the six initial prosthesis types and the dossier counter on database creation; SQLite triggers that reject UPDATE/DELETE on `job_history`. Waiting for your review of DB-02 before starting.
+**TEAM-01 — Team domain** (Phase 2), followed by the rest of Phase 2.
 
 ## Notes
 

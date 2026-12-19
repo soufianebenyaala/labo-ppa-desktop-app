@@ -95,35 +95,35 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Testing**: test with a temp directory override: open, write, close, reopen, read.
 - **Result**: done 2026-12-19. 9 new tests (`database_location_test.dart`, `database_connection_test.dart`, `startup_error_app_test.dart`, updated `injection_test.dart`). Limitation: the real start on Windows (file in `%APPDATA%`) is only covered by the CI build, not by an automated launch.
 
-### DB-03 — Seed data and history protection triggers · P0 · MVP
+### DB-03 — Seed data and history protection triggers · P0 · MVP · ✅ DONE
 - **Description**: in `onCreate`, insert the six initial prosthesis types (sort order as prototype) and `next_dossier_sequence = 1`; create triggers rejecting UPDATE and DELETE on `job_history`. No demo dossiers or people.
 - **Dependencies**: DB-02.
 - **Files**: `lib/core/database/app_database.dart`, `lib/core/database/seed.dart`.
 - **Acceptance**: fresh DB contains exactly the six types; history rows cannot be modified or deleted by SQL.
 - **Testing**: unit tests for seed content and trigger behaviour.
 
-### DB-04 — Migration infrastructure · P0 · MVP
+### DB-04 — Migration infrastructure · P0 · MVP · ✅ DONE
 - **Description**: export schema v1 snapshot (`drift_dev make-migrations`), `stepByStep` migration skeleton, copy of the DB file to `labo_ppa.before-v<N>.sqlite` before any upgrade, refusal to open a newer schema.
 - **Dependencies**: DB-02.
 - **Files**: `drift_schemas/`, `lib/core/database/migrations/*.dart`, `test/core/database/migration_test.dart`.
 - **Acceptance**: migration test harness runs; downgrade attempt produces a clear `DatabaseFailure`.
 - **Testing**: generated migration tests (v1 baseline).
 
-### DB-05 — Single-instance lock · P1 · MVP
+### DB-05 — Single-instance lock · P1 · MVP · ✅ DONE
 - **Description**: exclusive lock on `labo_ppa.lock` at startup; second instance shows a French message and exits (prototype single-tab rule).
 - **Dependencies**: DB-02.
 - **Files**: `lib/core/instance/single_instance_lock.dart`, `lib/main.dart`.
 - **Acceptance**: launching twice never results in two writers.
 - **Testing**: unit test acquiring the lock twice from two `RandomAccessFile`s (second fails).
 
-### DB-06 — Settings storage · P1 · MVP
-- **Description**: `SettingsRepository` backed by `app_settings` (business settings) and `shared_preferences` (UI prefs), typed keys as constants.
+### DB-06 — Settings storage · P1 · MVP · ✅ DONE
+- **Description**: `SettingsRepository` backed by `app_settings` (business settings), typed keys as constants. UI preferences in `shared_preferences` are added with JOB-09, the first task that needs them.
 - **Dependencies**: DB-02.
 - **Files**: `f/settings/domain/**`, `f/settings/data/**`, `lib/core/constants/settings_keys.dart`.
 - **Acceptance**: no magic strings; values survive restart.
 - **Testing**: repository tests on temp DB + `SharedPreferences.setMockInitialValues`.
 
-### DB-07 — Text and date utilities · P0 · MVP
+### DB-07 — Text and date utilities · P0 · MVP · ✅ DONE
 - **Description**: port the prototype `nrm()` normaliser and name matching ignoring `Dr/Docteur/Pr`. (`LocalDate` with `today(clock)`, `addDays` and comparison already exists from DB-01; add French formatting helpers for it.)
 - **Dependencies**: SET-03.
 - **Files**: `lib/core/utils/text_normalizer.dart`, `lib/core/utils/local_date.dart`.
