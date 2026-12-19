@@ -13,6 +13,7 @@ import '../../features/history/history_injection.dart';
 import '../../features/jobs/jobs_injection.dart';
 import '../../features/prosthesis_types/prosthesis_types_injection.dart';
 import '../../features/settings/settings_injection.dart';
+import '../../features/statistics/statistics_injection.dart';
 import '../../features/team/team_injection.dart';
 
 /// Service locator for the whole application.
@@ -47,6 +48,7 @@ Future<void> configureDependencies({
   registerJobsFeature(sl);
   registerDashboardFeature(sl);
   registerBackupFeature(sl);
+  registerStatisticsFeature(sl);
 }
 
 /// Removes every registration and closes the database (used at exit and

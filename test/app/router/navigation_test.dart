@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:labo_ppa/app/app.dart';
 import 'package:labo_ppa/app/router/app_destination.dart';
 import 'package:labo_ppa/app/router/app_router.dart';
-import 'package:labo_ppa/core/widgets/coming_soon_page.dart';
+import 'package:labo_ppa/core/widgets/page_header.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> _pumpApp(WidgetTester tester, {String? initialLocation}) async {
@@ -13,8 +13,7 @@ Future<void> _pumpApp(WidgetTester tester, {String? initialLocation}) async {
     LaboPpaApp(
       router: createAppRouter(
         initialLocation: initialLocation,
-        pageFor: (d, _) =>
-            ComingSoonPage(title: d.label, plannedContent: d.plannedContent),
+        pageFor: (d, _) => PageHeader(title: d.label),
         shellScope: (shell) => shell,
         sidebarFooter: () => null,
         subRoutes: (_) => const [],
@@ -24,10 +23,8 @@ Future<void> _pumpApp(WidgetTester tester, {String? initialLocation}) async {
   await tester.pumpAndSettle();
 }
 
-Finder _pageTitle(String label) => find.descendant(
-  of: find.byType(ComingSoonPage),
-  matching: find.text(label),
-);
+Finder _pageTitle(String label) =>
+    find.descendant(of: find.byType(PageHeader), matching: find.text(label));
 
 void main() {
   testWidgets('opens on the dashboard with all sidebar entries in order', (
@@ -59,7 +56,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_pageTitle(destination.label), findsOneWidget);
-      expect(find.text(ComingSoonPage.notAvailableTitle), findsOneWidget);
     }
   });
 

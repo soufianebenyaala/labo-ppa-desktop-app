@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/widgets/coming_soon_page.dart';
 import '../../core/widgets/form_exit_guard.dart';
 import '../../features/backup/presentation/cubit/backup_status_cubit.dart';
 import '../../features/backup/presentation/cubit/restore_cubit.dart';
@@ -25,6 +24,8 @@ import '../../features/settings/presentation/cubit/operator_cubit.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/settings/presentation/widgets/operator_selector.dart';
+import '../../features/statistics/presentation/cubit/statistics_cubit.dart';
+import '../../features/statistics/presentation/pages/statistics_page.dart';
 import '../../features/team/presentation/cubit/team_cubit.dart';
 import '../../features/team/presentation/pages/team_page.dart';
 import '../di/injection.dart';
@@ -61,15 +62,15 @@ Widget buildDestinationPage(AppDestination destination, GoRouterState state) {
       create: (_) => sl<HistoryCubit>()..start(),
       child: const HistoryPage(),
     ),
+    AppDestination.statistics => BlocProvider(
+      create: (_) => sl<StatisticsCubit>()..start(),
+      child: const StatisticsPage(),
+    ),
     AppDestination.settings => Builder(
       builder: (context) => BlocProvider(
         create: (_) => sl<SettingsCubit>()..start(),
         child: SettingsPage(onRestore: () => context.go(settingsRestorePath)),
       ),
-    ),
-    _ => ComingSoonPage(
-      title: destination.label,
-      plannedContent: destination.plannedContent,
     ),
   };
 }

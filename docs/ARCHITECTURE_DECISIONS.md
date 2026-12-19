@@ -134,3 +134,7 @@ All entries below were **Accepted** on 2026-12-16 when the plan was approved.
 - **Consequence to know**: for a packaged desktop app, Windows redirects writes to `%APPDATA%` into a private per-package folder (`%LOCALAPPDATA%\Packages\<package>\LocalCache\Roaming\…`), and that folder is **deleted on uninstall** (updates keep it). The `msix` plugin cannot generate `desktop6:FileSystemWriteVirtualization=disabled`, which would avoid this. Mitigation: backups and daily copies go to `Documents\Labo PPA\Sauvegardes`, which is not redirected; `docs/INSTALLATION.md` tells users to back up before uninstalling. Settings shows the real database path as seen by the app.
 - **Open option**: if keeping data across uninstall matters, PKG-03 can switch to a hand-written manifest with `unvirtualizedResources`, or to a classic installer.
 
+## ADR-030 — Statistics computed in Dart; inactive members listed only with dossiers
+- **Decision**: `StatisticsCubit` follows all dossiers (archived included), all members and all types; `StatisticsCalculator` filters by the query (reception-date range, bounds inclusive; archived optional) and computes every prototype panel plus overdue per person. Active members are always listed; inactive ones only when they have dossiers in the selection, marked "(inactif)". Type labels are merged without accents or case, and historical labels used by dossiers are kept.
+- **Consequences**: same rules as the list and dashboard; the "Bientôt disponible" placeholder page is removed because every section now has its page.
+

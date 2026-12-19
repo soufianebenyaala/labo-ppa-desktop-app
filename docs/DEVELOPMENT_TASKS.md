@@ -308,21 +308,22 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Statistics
 
-### STAT-01 — Statistics report builder · P1
+### STAT-01 — Statistics report builder · P1 · ✅ DONE
 - **Description**: port every prototype panel (analysis §6.8): KPIs, per prosthetist (all / in progress / completed / rework), per type (upper + lower counted separately), prosthetist × type matrix, per practitioner (all / rework), by status, rework reasons; include inactive members.
 - **Dependencies**: JOB-03.
 - **Files**: `f/statistics/domain/**`, `f/statistics/data/**`.
+- **As built**: pure-Dart `StatisticsCalculator` over the dossier stream (like ADR-027), no data layer. The prototype's "Espace de stockage" panel is not repeated: the database size is in Paramètres → Base de données.
 - **Acceptance**: identical figures to the prototype formulas on fixture data.
 - **Testing**: unit/repository tests against a prototype fixture.
 
-### STAT-02 — Statistiques page · P1
+### STAT-02 — Statistiques page · P1 · ✅ DONE
 - **Description**: KPI cards and bar panels (custom widgets, no chart package needed), matrix table, reasons list.
 - **Dependencies**: STAT-01, SET-07.
 - **Files**: `f/statistics/presentation/**`.
 - **Acceptance**: readable at 1100 px width.
 - **Testing**: `StatisticsCubit` tests.
 
-### STAT-03 — Date range and overdue statistics · P2
+### STAT-03 — Date range and overdue statistics · P2 · ✅ DONE
 - **Description**: date range on reception date (per Q11) with presets (ce mois, ce trimestre, cette année, tout); overdue per prosthetist/practitioner; option to include archived.
 - **Dependencies**: STAT-02.
 - **Files**: `f/statistics/**`.
