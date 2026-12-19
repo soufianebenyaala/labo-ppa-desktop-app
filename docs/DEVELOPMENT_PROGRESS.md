@@ -32,6 +32,7 @@ _Last updated: 2026-12-19_
 - [x] JOB-02 — `JobChangeDetector`: prototype French history messages plus number, patient, reception date and rework reason changes
 - [x] JOB-03 — Dossier repository: list with joined names and AND-combined filters (accent-insensitive number/patient search, status, members, rework, overdue, archive), create/update/archive in one transaction with their history rows, number counter kept at highest used + 1, UNIQUE violation → `DuplicateDossierNumberFailure`
 - [x] HIST-01 — History repository (per-dossier stream, paginated global query with date/event/number/operator filters); insert-only `HistoryWriter` used inside job transactions
+- [x] JOB-04 — `CreateJob`, `UpdateJob`, `GetNextDossierNumber`, `SetJobArchived`: prototype validations plus unique number, active members for new assignments (existing inactive assignment kept), optional rework reason, history with the current operator
 ### IN PROGRESS
 - [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
 
@@ -39,13 +40,13 @@ _Last updated: 2026-12-19_
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] JOB-04 … JOB-08, HIST-02, HIST-03, TEAM-04
+- [ ] JOB-05 … JOB-08, HIST-02, HIST-03, TEAM-04
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**JOB-04 — Create and update use cases**.
+**JOB-05 — Dossier form**.
 
 ## Notes
 
@@ -71,6 +72,8 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 | Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
 ## Checks performed
+
+JOB-04 (2026-12-19): `flutter test test/features/jobs`: 43 tests passed (each validation, history wording, inactive member rules, archive).
 
 JOB-03, HIST-01 (2026-12-19):
 - `flutter analyze`: no issues. `flutter test`: all passed, including rollback when the history insert fails, case-insensitive duplicate refusal, numbering after manual numbers and renumbering, combined filters, archive/unarchive and paginated history.

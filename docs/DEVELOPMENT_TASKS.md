@@ -212,7 +212,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: a failed history insert rolls back the job change; concurrent number generation cannot duplicate.
 - **Testing**: repository tests on in-memory DB, incl. rollback and filters.
 
-### JOB-04 — Create and update use cases · P0 · MVP
+### JOB-04 — Create and update use cases · P0 · MVP · ✅ DONE
 - **Description**: validation: number required and unique; patient required; at least one type; teeth 0–16 and forced to 0 without type; reception date required; delivery default = reception + configured days (7); practitioner/prosthetist must be active **for new assignments** (existing inactive assignment may stay); rework reason optional (Q3); history built via JOB-02 with the current operator.
 - **Dependencies**: JOB-02, JOB-03, SET-08.
 - **Files**: `f/jobs/domain/usecases/create_job.dart`, `update_job.dart`, `get_next_dossier_number.dart`.
