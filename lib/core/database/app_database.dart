@@ -41,8 +41,12 @@ class AppDatabase extends _$AppDatabase {
   final IdGenerator _ids;
   final Clock _clock;
 
+  /// Version of the schema defined by this code. Increment it with every
+  /// schema change (procedure: docs/DATABASE_MIGRATIONS.md).
+  static const int currentSchemaVersion = 1;
+
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => currentSchemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,10 +54,26 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await seedInitialData(this, ids: _ids, clock: _clock);
     },
+    onUpgrade: (m, from, to) async {
+      // Schema v1 is the first release: there is nothing to upgrade from
+      // yet. Each future version adds its step here (stepByStep).
+      throw StateError('No migration defined from v$from to v$to');
+    },
     beforeOpen: (details) async {
       // SQLite does not enforce foreign keys unless asked, on every
       // connection.
       await customStatement('PRAGMA foreign_keys = ON');
+      if (details.hadUpgrade) {
+        await _checkIntegrity();
+      }
     },
   );
+
+  Future<void> _checkIntegrity() async {
+    final rows = await customSelect('PRAGMA integrity_check').get();
+    final result = rows.map((r) => r.data.values.first.toString()).toList();
+    if (result.length != 1 || result.single != 'ok') {
+      throw StateError('Integrity check failed: ${result.join('; ')}');
+    }
+  }
 }

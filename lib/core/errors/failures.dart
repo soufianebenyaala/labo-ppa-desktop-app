@@ -70,6 +70,23 @@ final class DatabaseFailure extends Failure {
   const DatabaseFailure(super.details, {super.cause, super.stackTrace});
 }
 
+/// The database file was written by a newer version of the application.
+final class IncompatibleDatabaseVersionFailure extends Failure {
+  const IncompatibleDatabaseVersionFailure({
+    required this.foundVersion,
+    required this.supportedVersion,
+  }) : super(
+         'Database schema v$foundVersion is newer than the supported '
+         'v$supportedVersion',
+       );
+
+  final int foundVersion;
+  final int supportedVersion;
+
+  @override
+  List<Object?> get props => [foundVersion, supportedVersion];
+}
+
 /// A local file or folder could not be read or written.
 final class FileAccessFailure extends Failure {
   const FileAccessFailure(

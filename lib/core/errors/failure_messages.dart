@@ -11,6 +11,10 @@ String failureMessage(Failure failure) => switch (failure) {
   DatabaseFailure() =>
     'Erreur de la base de données locale. Rien n’a été modifié. '
         'Réessayez, puis faites une sauvegarde si le problème persiste.',
+  IncompatibleDatabaseVersionFailure() =>
+    'Ces données ont été enregistrées par une version plus récente de '
+        'Labo PPA. Installez cette version pour les ouvrir. Rien n’a été '
+        'modifié.',
   FileAccessFailure(:final path) =>
     path == null
         ? 'Impossible de lire ou d’écrire le fichier.'

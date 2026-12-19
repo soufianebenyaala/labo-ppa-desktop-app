@@ -6,6 +6,7 @@ import '../errors/failures.dart';
 import '../errors/result.dart';
 import 'app_database.dart';
 import 'database_location.dart';
+import 'database_preflight.dart';
 
 /// Opens the database file on a background isolate, so queries never block
 /// the UI, and checks that it is usable before the app starts.
@@ -16,6 +17,14 @@ Future<Result<AppDatabase>> openAppDatabase(
   DatabaseLocation location, {
   required Logger logger,
 }) async {
+  final preflight = prepareDatabaseFile(
+    location.file,
+    targetVersion: AppDatabase.currentSchemaVersion,
+    logger: logger,
+  );
+  if (preflight case Err(:final failure)) {
+    return Result.failure(failure);
+  }
   final database = AppDatabase(
     NativeDatabase.createInBackground(
       location.file,
