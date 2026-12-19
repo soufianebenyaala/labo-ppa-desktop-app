@@ -21,8 +21,12 @@ String failureMessage(Failure failure) => switch (failure) {
         : 'Impossible de lire ou d’écrire le fichier « $path ».',
   ImportFormatFailure() =>
     'Ce fichier n’a pas pu être lu. Rien n’a été modifié.',
-  BackupFormatFailure() =>
-    'Ce fichier n’est pas une sauvegarde valide de Labo PPA.',
+  BackupFormatFailure(:final reason) =>
+    reason == null
+        ? 'Ce fichier n’est pas une sauvegarde valide de Labo PPA. Rien n’a '
+              'été modifié.'
+        : 'Ce fichier n’est pas une sauvegarde valide de Labo PPA : $reason '
+              'Rien n’a été modifié.',
   UnsupportedBackupVersionFailure() =>
     'Cette sauvegarde a été créée par une version plus récente de '
         'Labo PPA. Mettez l’application à jour pour la restaurer.',

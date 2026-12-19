@@ -19,7 +19,10 @@ import '../widgets/operator_selector.dart';
 /// "Paramètres" page. The operator section needs an `OperatorCubit` above
 /// it (provided by the shell).
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({this.onRestore, super.key});
+
+  /// Opens "Restaurer une sauvegarde".
+  final VoidCallback? onRestore;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +49,10 @@ class SettingsPage extends StatelessWidget {
                 LoadStatus.failure => ErrorState(
                   message: state.errorMessage ?? '',
                 ),
-                LoadStatus.ready => _SettingsContent(state: state),
+                LoadStatus.ready => _SettingsContent(
+                  state: state,
+                  onRestore: onRestore,
+                ),
               },
             ),
           ),
@@ -57,9 +63,10 @@ class SettingsPage extends StatelessWidget {
 }
 
 class _SettingsContent extends StatelessWidget {
-  const _SettingsContent({required this.state});
+  const _SettingsContent({required this.state, this.onRestore});
 
   final SettingsState state;
+  final VoidCallback? onRestore;
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +145,12 @@ class _SettingsContent extends StatelessWidget {
                           icon: const Icon(Icons.open_in_new),
                           label: const Text('Ouvrir le dossier'),
                         ),
+                        if (onRestore != null)
+                          OutlinedButton.icon(
+                            onPressed: onRestore,
+                            icon: const Icon(Icons.restore),
+                            label: const Text('Restaurer une sauvegarde…'),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 16),

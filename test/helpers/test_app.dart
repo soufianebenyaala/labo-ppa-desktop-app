@@ -31,8 +31,11 @@ Future<AppDatabase> pumpFullApp(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final db = createTestDatabase();
+  // Own folder: the automatic daily copy writes there.
+  final support = Directory.systemTemp.createTempSync('labo_ppa_app_');
+  addTearDown(() => support.deleteSync(recursive: true));
   await configureDependencies(
-    paths: AppPaths(supportDirectory: Directory.systemTemp),
+    paths: AppPaths(supportDirectory: support),
     logger: silentLogger,
     database: db,
     clock: FixedClock(now ?? DateTime(2027, 1, 5, 9)),

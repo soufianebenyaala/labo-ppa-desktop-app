@@ -1,0 +1,25 @@
+{
+  "team": [
+    {"id": "t1", "n": "Amine", "r": "proth"},
+    {"id": "t2", "n": "Dr Benali", "r": "prat"},
+    {"id": "t3", "n": "Ancien responsable", "r": "resp"},
+    {"id": "t4", "nom": "Karim", "r": "autre"},
+    {"id": "t5", "n": "", "r": "proth"}
+  ],
+  "types": ["PPA résine", "Rebasage"],
+  "n": 3,
+  "user": "t1",
+  "bk": "2026-12-01 18:30",
+  "jobs": [
+    {"id": "j1", "num": "PPA-0001", "patient": "AB", "prat": "t2", "proth": "t1",
+     "typeSup": "PPA résine", "dentsSup": 3, "typeInf": "", "dentsInf": 5,
+     "status": "Essayage", "recu": "2026-11-20", "prevu": "2026-11-27",
+     "refait": true, "motif": "Teinte",
+     "log": [{"t": "2026-11-20 09:15", "who": "Resp. laboratoire", "txt": "Dossier créé et affecté à Amine"},
+             {"t": "2026-11-21 10:00", "who": "Amine", "txt": "Statut : Reçu → Essayage"}]},
+    {"id": "j2", "num": "PPA-0001", "patient": "CD", "prat": "gone", "proth": "t1",
+     "type": "Valplast / flexible", "status": "Livré", "recu": "2026-11-22", "log": []},
+    {"id": "j3", "num": "", "patient": "EF", "typeSup": "Rebasage", "dentsSup": "2",
+     "status": "Bizarre", "recu": "pas une date", "log": [{"t": "x", "who": "", "txt": "Note"}]}
+  ]
+}

@@ -393,61 +393,65 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Backup / restore
 
-### BAK-01 — Backup format and serializer · P0 · MVP
+### BAK-01 — Backup format and serializer · P0 · MVP · ✅ DONE
 - **Description**: versioned envelope (ARCHITECTURE §12), canonical JSON, SHA-256 (`crypto`), reader registry by `formatVersion`.
 - **Dependencies**: DB-01.
 - **Files**: `f/backup/domain/**`, `f/backup/data/backup_codec.dart`.
 - **Acceptance**: deterministic output for identical data.
 - **Testing**: encode/decode round trip; checksum mismatch detected.
 
-### BAK-02 — Manual backup · P0 · MVP
+### BAK-02 — Manual backup · P0 · MVP · ✅ DONE
 - **Description**: "Sauvegarder" (sidebar + Paramètres) writes `sauvegarde-labo-ppa-<date>-<hhmm>.json` to a chosen/default folder inside a read transaction; records `last_backup_at` shown in the UI ("Dernière sauvegarde : …").
 - **Dependencies**: BAK-01, DB-06.
 - **Files**: `f/backup/**`.
 - **Acceptance**: file written atomically (temp file + rename).
 - **Testing**: repository test on temp folder.
 
-### BAK-03 — Automatic daily copy · P1 · MVP
+### BAK-03 — Automatic daily copy · P1 · MVP · ✅ DONE
 - **Description**: on startup and after changes (debounced), write `labo-ppa-copie-YYYY-MM-DD.json` in the backup folder (prototype L199); keep N days (default 30, configurable); visible warning banner if writing fails (prototype `#dirWarn`).
 - **Dependencies**: BAK-02.
 - **Files**: `f/backup/**`, `lib/app/shell/backup_status_banner.dart`.
+- **As built**: `BackupStatusCubit` (shell scope) writes the copy at startup and 5 s after the last change; the warning with "Réessayer" is shown in the sidebar block (`BackupPanel`) rather than a separate banner.
 - **Acceptance**: failure never blocks work but is always visible.
 - **Testing**: unit tests for retention and failure state.
 
-### BAK-04 — Inspect and validate backup files · P0 · MVP
+### BAK-04 — Inspect and validate backup files · P0 · MVP · ✅ DONE
 - **Description**: detect v1 or legacy prototype format; validate structure, version, checksum, references, enum values, dates; build a preview (counts, backup date, app version).
 - **Dependencies**: BAK-01.
 - **Files**: `f/backup/domain/usecases/inspect_backup_file.dart`, data.
 - **Acceptance**: invalid files refused with a precise French message and no change.
 - **Testing**: fixtures: valid, truncated, tampered, future version, legacy.
 
-### BAK-05 — Restore (replace) · P0 · MVP
+### BAK-05 — Restore (replace) · P0 · MVP · ✅ DONE
 - **Description**: safety backup of current data, build a new DB file from the backup, verify, swap files, reopen; original kept as `labo_ppa.before-restore-<ts>.sqlite`. Explicit destructive confirmation.
+- **As built (ADR-028)**: JSON safety copy + `VACUUM INTO labo_ppa.before-restore-<ts>.sqlite`, then the replacement runs in **one SQLite transaction** (triggers dropped and recreated inside it, `foreign_key_check` before commit) instead of a file swap. Double confirmation in the UI, as in the prototype.
 - **Dependencies**: BAK-04, DB-04.
 - **Files**: `f/backup/data/restore_service.dart`, `lib/core/database/database_location.dart`.
 - **Acceptance**: failure at any step leaves the original DB usable.
 - **Testing**: tests with injected failures at each step.
 
-### BAK-06 — Restore (merge) · P1 · MVP
+### BAK-06 — Restore (merge) · P1 · MVP · ✅ DONE
 - **Description**: port `mergePlan`/`applyMerge` in one transaction (people by role+normalised name, types by normalised label, skip same number+patient incl. previous number, renumber collisions, history entry).
 - **Dependencies**: BAK-04, JOB-03.
 - **Files**: `f/backup/domain/merge_planner.dart`, data.
 - **Acceptance**: merge preview counts equal applied counts.
 - **Testing**: unit tests replicating prototype merge cases.
 
-### BAK-07 — Legacy prototype data import · P0 · MVP
+### BAK-07 — Legacy prototype data import · P0 · MVP · ✅ DONE
 - **Description**: map the prototype JSON (`team`, `jobs`, `types`, `n`, `user`, `bk`) through a port of `fill()`/`mig()`: legacy statuses, single `type` field, missing dates, `resp` role removal; new UUIDs with `legacy_id`; duplicate or empty numbers renumbered with `previous_dossier_number`; log entries imported as `legacy` history with original timestamp/author/text; types used by dossiers but missing from the list created as inactive. Available on an empty database (replace) or as merge.
 - **Dependencies**: BAK-04, BAK-05, BAK-06.
 - **Files**: `f/backup/data/legacy/prototype_backup_mapper.dart`.
+- **As built**: `f/backup/data/legacy_prototype_mapper.dart`. Prototype ids are mapped to new UUIDs during the import; the `team_members.legacy_id` column is not filled (the prototype ids are not needed after import). Each dossier gets an `imported` history entry plus its log lines as `legacy` entries.
 - **Acceptance**: a real prototype backup imports with 100 % of dossiers, people, types and log lines accounted for in a summary.
 - **Testing**: fixtures generated from the prototype (incl. its seed data and legacy values).
 
-### BAK-08 — Backup and restore UI · P0 · MVP
+### BAK-08 — Backup and restore UI · P0 · MVP · ✅ DONE
 - **Description**: Paramètres → Sauvegarde section: last backup, backup folder, auto-copy status; "Restaurer" wizard: choose file → preview → merge or replace → confirmation → result with safety copy path.
 - **Dependencies**: BAK-02 … BAK-07.
 - **Files**: `f/backup/presentation/**`.
 - **Acceptance**: destructive operations always require explicit confirmation; nothing silently overwritten.
 - **Testing**: `RestoreBloc` and `BackupCubit` tests.
+- **As built**: `RestoreCubit` + page `/settings/restore`; `BackupStatusCubit` + sidebar `BackupPanel`. Tests: `backup_cubits_test.dart`, `restore_page_test.dart`.
 
 ---
 

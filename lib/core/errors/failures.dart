@@ -109,7 +109,15 @@ final class ImportFormatFailure extends Failure {
 
 /// A backup file that is not a valid Labo PPA backup.
 final class BackupFormatFailure extends Failure {
-  const BackupFormatFailure(super.details, {super.cause, super.stackTrace});
+  const BackupFormatFailure(
+    super.details, {
+    this.reason,
+    super.cause,
+    super.stackTrace,
+  });
+
+  /// Precise French explanation for the user (e.g. which part is wrong).
+  final String? reason;
 }
 
 /// A backup written by a newer, unknown format version.

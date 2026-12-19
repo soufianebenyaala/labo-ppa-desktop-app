@@ -7,6 +7,7 @@ import '../../core/files/folder_opener.dart';
 import '../../core/utils/app_paths.dart';
 import '../../core/utils/clock.dart';
 import '../../core/utils/id_generator.dart';
+import '../../features/backup/backup_injection.dart';
 import '../../features/dashboard/dashboard_injection.dart';
 import '../../features/history/history_injection.dart';
 import '../../features/jobs/jobs_injection.dart';
@@ -45,6 +46,7 @@ Future<void> configureDependencies({
   registerHistoryFeature(sl);
   registerJobsFeature(sl);
   registerDashboardFeature(sl);
+  registerBackupFeature(sl);
 }
 
 /// Removes every registration and closes the database (used at exit and

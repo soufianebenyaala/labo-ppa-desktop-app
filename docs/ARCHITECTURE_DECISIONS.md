@@ -123,3 +123,9 @@ All entries below were **Accepted** on 2026-12-16 when the plan was approved.
 - **Context**: DASH-01 planned aggregated SQL. The dashboard must use exactly the overdue rule of the list (JOB-01) and update live.
 - **Decision**: `DashboardCubit` follows the non-archived dossier stream and the active prosthetists, and `DashboardCalculator` (pure Dart, unit-tested) computes counts, upcoming deliveries, recent dossiers and workload. Tables use Flutter's `DataTable` directly instead of a custom `AppDataTable`.
 - **Consequences**: one source of truth for "overdue"; a few milliseconds per change for thousands of dossiers. TEST-03 measures it; if it becomes slow, counts move to SQL without changing the Cubit's API.
+
+## ADR-028 — Restore (replace) in one transaction instead of a file swap
+- **Context**: BAK-05 planned to build a new database file, swap it with the open one and reopen it. Reopening means closing the Drift isolate, rebuilding every repository and Cubit, and handling Windows file locks.
+- **Decision**: before anything changes, write a JSON safety copy (`labo-ppa-avant-restauration-<date>.json` in the backup folder) and a file copy of the database with `VACUUM INTO labo_ppa.before-restore-<ts>.sqlite` (next to the database). Then, in **one** SQLite transaction: drop the append-only history triggers, delete all rows, insert the backup's rows, keep this computer's backup-folder setting, set the dossier counter, recreate the triggers and run `PRAGMA foreign_key_check`. Any error rolls everything back (SQLite DDL is transactional). Merge also runs in one transaction after a JSON safety copy.
+- **Consequences**: no reopen, no DI rebuild, streams refresh by themselves. The database is never in a half-restored state, and two independent copies of the previous data exist. A failure test checks that rows and triggers are unchanged after a failed restore.
+

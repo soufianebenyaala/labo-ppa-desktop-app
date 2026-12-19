@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/coming_soon_page.dart';
 import '../../core/widgets/form_exit_guard.dart';
+import '../../features/backup/presentation/cubit/backup_status_cubit.dart';
+import '../../features/backup/presentation/cubit/restore_cubit.dart';
+import '../../features/backup/presentation/pages/restore_page.dart';
+import '../../features/backup/presentation/widgets/backup_panel.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/history/presentation/cubit/history_cubit.dart';
@@ -57,9 +61,11 @@ Widget buildDestinationPage(AppDestination destination, GoRouterState state) {
       create: (_) => sl<HistoryCubit>()..start(),
       child: const HistoryPage(),
     ),
-    AppDestination.settings => BlocProvider(
-      create: (_) => sl<SettingsCubit>()..start(),
-      child: const SettingsPage(),
+    AppDestination.settings => Builder(
+      builder: (context) => BlocProvider(
+        create: (_) => sl<SettingsCubit>()..start(),
+        child: SettingsPage(onRestore: () => context.go(settingsRestorePath)),
+      ),
     ),
     _ => ComingSoonPage(
       title: destination.label,
@@ -68,13 +74,34 @@ Widget buildDestinationPage(AppDestination destination, GoRouterState state) {
   };
 }
 
-/// Child routes of a destination (dossier form and details).
+/// "Restaurer une sauvegarde", under Paramètres.
+final String settingsRestorePath = '${AppDestination.settings.path}/restore';
+
+Page<void> _page(GoRouterState state, Widget child) =>
+    NoTransitionPage<void>(key: state.pageKey, child: child);
+
+/// Child routes of a destination (dossier form and details, restore).
 List<RouteBase> buildSubRoutes(AppDestination destination) {
+  if (destination == AppDestination.settings) {
+    return [
+      GoRoute(
+        path: 'restore',
+        pageBuilder: (context, state) => _page(
+          state,
+          BlocProvider(
+            create: (_) => sl<RestoreCubit>(),
+            child: RestorePage(
+              onBack: () => context.go(AppDestination.settings.path),
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
   if (destination != AppDestination.jobs) {
     return const [];
   }
-  Page<void> page(GoRouterState state, Widget child) =>
-      NoTransitionPage<void>(key: state.pageKey, child: child);
+  Page<void> page(GoRouterState state, Widget child) => _page(state, child);
   Widget form(String? jobId) => BlocProvider(
     create: (_) => sl<JobFormCubit>(param1: jobId)..load(),
     child: JobFormPage(exitGuard: sl<FormExitGuard>()),
@@ -109,10 +136,19 @@ List<RouteBase> buildSubRoutes(AppDestination destination) {
   ];
 }
 
-/// Wraps the shell with app-wide Cubits (the operator, shown in the sidebar
-/// footer and in Paramètres).
-Widget buildShellScope(Widget child) =>
-    BlocProvider(create: (_) => sl<OperatorCubit>()..start(), child: child);
+/// Wraps the shell with app-wide Cubits: the operator (sidebar footer and
+/// Paramètres) and the backup status (button and automatic daily copy).
+Widget buildShellScope(Widget child) => MultiBlocProvider(
+  providers: [
+    BlocProvider(create: (_) => sl<OperatorCubit>()..start()),
+    BlocProvider(create: (_) => sl<BackupStatusCubit>()..start(), lazy: false),
+  ],
+  child: child,
+);
 
-/// Sidebar footer: the "Connecté en tant que" selector.
-Widget buildSidebarFooter() => const OperatorSelector();
+/// Sidebar footer: backup button and "Connecté en tant que" selector.
+Widget buildSidebarFooter() => const Column(
+  mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [BackupPanel(), SizedBox(height: 14), OperatorSelector()],
+);

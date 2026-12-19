@@ -4,7 +4,7 @@ _Last updated: 2026-12-19_
 
 ## Current phase
 
-**Phase 5 — Backup and restore.** Phases 0 to 4 are complete. Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them.
+**Phase 6 — MVP hardening and packaging.** Phases 0 to 5 are complete. Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them.
 
 ## Task board
 
@@ -44,6 +44,7 @@ _Last updated: 2026-12-19_
 - [x] DASH-01 — Dashboard summary from non-archived dossiers (`DashboardCalculator`, same overdue rule)
 - [x] DASH-02 — Tableau de bord page: 6 KPI cards, deliveries due within 7 days, 10 latest dossiers, workload per active prosthetist, live updates
 - [x] DASH-03 — KPI drill-down to the filtered dossier list (status, overdue, rework via the URL)
+- [x] BAK-01 … BAK-08 — Versioned JSON backups (SHA-256), manual backup, automatic daily copy with retention and visible failure, file inspection with precise French reasons, restore by merge or replace (one transaction, JSON + database safety copies, double confirmation), prototype JSON import (ADR-028)
 ### IN PROGRESS
 - [ ] _none_
 
@@ -51,13 +52,17 @@ _Last updated: 2026-12-19_
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] Phase 5: BAK-01 … BAK-08
+- [ ] Phase 6: TEST-01 … TEST-04, PKG-01, PKG-02
+- [ ] Phase 7: STAT-01 … STAT-03
+- [ ] Phase 8: IMP-01 … IMP-05
+- [ ] Phase 9: EXP-01 … EXP-03
+- [ ] Phase 10: PKG-03 … PKG-05, TEST-05
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**BAK-01 — Backup format and serializer** (Phase 5).
+**TEST-01 — Shared fixtures and test helpers** (Phase 6).
 
 ## Notes
 
@@ -83,6 +88,8 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 | Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
 ## Checks performed
+
+Phase 5 (2026-12-19): `dart format`: clean. `flutter analyze`: no issues. `flutter test`: 217 tests passed (codec round trip and tampered/truncated/future files; unknown references; prototype fixture with every dossier, person and log line accounted for; replace with safety copies; failed replace leaves rows and triggers unchanged; merge with renumbering; daily copy retention; `BackupStatusCubit` and `RestoreCubit`; restore page double confirmation). Not run: real Windows file dialogs (CI builds Windows but does not click through them).
 
 Phase 4 (2026-12-19): `flutter analyze`: no issues. `flutter test`: 194 tests passed (calculator unit test; widget test checking that each KPI count equals the length of the list it opens; confirm dialog tests).
 
