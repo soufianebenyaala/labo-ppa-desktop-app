@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:labo_ppa/app/router/app_destination.dart';
 import 'package:labo_ppa/core/constants/app_environment.dart';
 import 'package:labo_ppa/core/utils/app_paths.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../helpers/test_app.dart';
