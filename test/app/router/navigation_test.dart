@@ -15,6 +15,8 @@ Future<void> _pumpApp(WidgetTester tester, {String? initialLocation}) async {
         initialLocation: initialLocation,
         pageFor: (d) =>
             ComingSoonPage(title: d.label, plannedContent: d.plannedContent),
+        shellScope: (shell) => shell,
+        sidebarFooter: () => null,
       ),
     ),
   );

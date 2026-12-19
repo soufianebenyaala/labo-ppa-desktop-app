@@ -114,3 +114,7 @@ All entries below were **Accepted** on 2026-12-16 when the plan was approved.
 - **Context**: ADR-003 planned `drift_flutter`. On Windows it only wraps `NativeDatabase.createInBackground` plus `path_provider`, which the app already uses through `AppPaths`.
 - **Decision**: open the file with `NativeDatabase.createInBackground` (background isolate) and a per-connection setup: `journal_mode = WAL`, `foreign_keys = ON`, `busy_timeout = 5000`, keeping SQLite's default `synchronous = FULL` for durability. The connection is verified at startup (`SELECT 1`); on failure a French error screen is shown and the file is left untouched. The database must not live inside the installation folder or the system temp folder.
 - **Consequences**: one dependency fewer. Supersedes the `drift_flutter` part of ADR-003.
+
+## ADR-026 — Use cases only where there is a rule; native dialogs behind interfaces
+- **Decision**: Cubits call a use case when the operation carries a business rule (validation, operator sync, active-member check). Plain setting writes with no rule (delivery delay, retention, backup folder) call the repository interface directly, which still lives in the domain layer. File dialogs (`file_picker`) and "open folder" (Windows Explorer) are wrapped in `FileDialogs` and `FolderOpener` interfaces in `core/files`, registered in GetIt and faked in tests.
+- **Consequences**: no pass-through classes; Cubits stay testable without platform channels. Everything stays local: Explorer is started as a local process, and dialogs only return local paths.

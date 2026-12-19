@@ -4,7 +4,7 @@ _Last updated: 2026-12-19_
 
 ## Current phase
 
-**Phase 2 — Reference data.** Phases 0 and 1 are complete. Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them.
+**Phase 3 — Dossiers.** Phases 0, 1 and 2 are complete. Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them.
 
 ## Task board
 
@@ -27,6 +27,7 @@ _Last updated: 2026-12-19_
 
 - [x] TEAM-01 … TEAM-03 — Team domain (validation, similar-name warning), Drift repository without delete, Équipe page (two panels, add/rename/activate/deactivate, confirmation when dossiers are linked, inactive filter); operator follows a rename and falls back to Chef de laboratoire on deactivation
 - [x] TYPE-01 … TYPE-03 — Types repository (unique normalised label, reorder), Types de prothèses page, `buildTypeOptions` keeping a dossier's historical label
+- [x] SET-08 — Paramètres page (operator, default delivery delay, backup folder with chooser and reset, retention, last backup, database file/size/schema/dossier count with "Ouvrir le dossier", version, offline note); "Connecté en tant que" selector in the sidebar footer (Chef de laboratoire + active members, Q4); operator kept after restart
 ### IN PROGRESS
 - [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
 
@@ -34,13 +35,13 @@ _Last updated: 2026-12-19_
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] SET-08 (Phase 2), then Phase 3: JOB-01 … JOB-08, HIST-01 … HIST-03, TEAM-04
+- [ ] Phase 3: JOB-01 … JOB-08, HIST-01 … HIST-03, TEAM-04
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**SET-08 — Settings page and operator selector**, then Phase 3 (dossiers).
+**JOB-01 — Dossier domain model and rules** (Phase 3).
 
 ## Notes
 
@@ -67,9 +68,14 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 
 ## Checks performed
 
+SET-08 (2026-12-19):
+- `dart format lib test`: clean. `flutter analyze`: no issues.
+- `flutter test`: 138 tests passed (operator selection and refusal of inactive members, operator persisted after reopening a file database, SettingsCubit with fake dialogs, settings page widget test, version matches pubspec).
+- Not executed here: the native folder chooser and Explorer (Windows only); they are behind interfaces and faked in tests.
+
 TEAM-01…03, TYPE-01…03 (2026-12-19):
 - `dart format lib test`: clean. `flutter analyze`: no issues.
-- `flutter test`: 133 tests passed (repository, use case, Cubit and page widget tests on in-memory SQLite).
+- `flutter test`: 128 tests passed (repository, use case, Cubit and page widget tests on in-memory SQLite).
 - Inactive members excluded from assignment pickers will be verified with the dossier form (JOB-05).
 
 DB-02 (2026-12-19):

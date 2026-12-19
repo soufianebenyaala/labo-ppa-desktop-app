@@ -2,6 +2,8 @@ import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
 import '../../core/database/app_database.dart';
+import '../../core/files/file_dialogs.dart';
+import '../../core/files/folder_opener.dart';
 import '../../core/utils/app_paths.dart';
 import '../../core/utils/clock.dart';
 import '../../core/utils/id_generator.dart';
@@ -23,12 +25,16 @@ Future<void> configureDependencies({
   required AppDatabase database,
   Clock clock = const SystemClock(),
   IdGenerator ids = const UuidIdGenerator(),
+  FileDialogs fileDialogs = const NativeFileDialogs(),
+  FolderOpener folderOpener = const SystemFolderOpener(),
 }) async {
   sl
     ..registerSingleton<AppPaths>(paths)
     ..registerSingleton<Logger>(logger)
     ..registerSingleton<Clock>(clock)
     ..registerSingleton<IdGenerator>(ids)
+    ..registerSingleton<FileDialogs>(fileDialogs)
+    ..registerSingleton<FolderOpener>(folderOpener)
     ..registerSingleton<AppDatabase>(database, dispose: (db) => db.close());
   registerSettingsFeature(sl);
   registerTeamFeature(sl);

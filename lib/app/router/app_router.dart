@@ -16,6 +16,8 @@ import 'destination_pages.dart';
 GoRouter createAppRouter({
   String? initialLocation,
   Widget Function(AppDestination destination) pageFor = buildDestinationPage,
+  Widget Function(Widget shell) shellScope = buildShellScope,
+  Widget? Function() sidebarFooter = buildSidebarFooter,
 }) {
   return GoRouter(
     initialLocation: initialLocation ?? AppDestination.dashboard.path,
@@ -24,8 +26,13 @@ GoRouter createAppRouter({
     errorBuilder: (context, state) => NotFoundPage(location: state.uri.path),
     routes: [
       ShellRoute(
-        builder: (context, state, child) =>
-            AppShell(location: state.uri.path, child: child),
+        builder: (context, state, child) => shellScope(
+          AppShell(
+            location: state.uri.path,
+            sidebarFooter: sidebarFooter(),
+            child: child,
+          ),
+        ),
         routes: [
           for (final destination in AppDestination.values)
             GoRoute(

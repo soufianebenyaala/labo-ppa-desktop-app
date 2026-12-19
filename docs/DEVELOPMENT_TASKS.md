@@ -61,7 +61,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: used by at least one page each before being marked done; no business logic inside.
 - **Testing**: widget tests for `ConfirmDialog` and `AppDataTable` row activation.
 
-### SET-08 — Settings page and operator selector · P1 · MVP
+### SET-08 — Settings page and operator selector · P1 · MVP · ✅ DONE
 - **Description**: Paramètres page: current operator (Chef de laboratoire or an active team member, per Q4), default delivery delay (7 days), automatic backup folder, database path/size with "Ouvrir le dossier", application version. Operator selector in the sidebar footer (prototype "Connecté en tant que").
 - **Dependencies**: DB-06, TEAM-03.
 - **Files**: `f/settings/**`, `lib/app/shell/operator_selector.dart`.

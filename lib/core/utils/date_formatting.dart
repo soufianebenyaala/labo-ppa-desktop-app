@@ -25,3 +25,19 @@ String formatLocalDate(LocalDate date) =>
     '${date.day.toString().padLeft(2, '0')}/'
     '${date.month.toString().padLeft(2, '0')}/'
     '${date.year.toString().padLeft(4, '0')}';
+
+/// File size in French units, e.g. "1,2 Mo".
+String formatFileSize(int bytes) {
+  const units = ['octets', 'Ko', 'Mo', 'Go'];
+  var value = bytes.toDouble();
+  var unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  if (unit == 0) {
+    return '$bytes ${units[0]}';
+  }
+  final text = NumberFormat('0.#', 'fr_FR').format(value);
+  return '$text ${units[unit]}';
+}

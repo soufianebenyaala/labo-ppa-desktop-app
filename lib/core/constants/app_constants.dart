@@ -6,6 +6,10 @@ abstract final class AppConstants {
   /// Full title, used for the window and the app bar.
   static const String appTitle = 'Labo PPA – Suivi des travaux';
 
+  /// Application version; must match `version` in pubspec.yaml (checked
+  /// by a test).
+  static const String appVersion = '1.0.0';
+
   /// Locale of the user interface.
   static const String localeName = 'fr_FR';
 

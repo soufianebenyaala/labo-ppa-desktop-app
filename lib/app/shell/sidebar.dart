@@ -7,11 +7,14 @@ import '../theme/app_colors.dart';
 
 /// Permanent navigation sidebar.
 class Sidebar extends StatelessWidget {
-  const Sidebar({required this.selected, super.key});
+  const Sidebar({required this.selected, this.footer, super.key});
 
   static const double width = 248;
 
   final AppDestination? selected;
+
+  /// Optional widget pinned at the bottom (operator selector).
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +41,13 @@ class Sidebar extends StatelessWidget {
                 ),
               ),
             ),
+            if (footer != null) ...[
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                child: footer,
+              ),
+            ],
           ],
         ),
       ),

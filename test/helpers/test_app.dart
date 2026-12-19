@@ -10,6 +10,7 @@ import 'package:labo_ppa/core/utils/clock.dart';
 import 'package:labo_ppa/core/utils/id_generator.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_files.dart';
 import 'test_database.dart';
 import 'test_logger.dart';
 
@@ -19,6 +20,8 @@ Future<AppDatabase> pumpFullApp(
   WidgetTester tester, {
   required String location,
   DateTime? now,
+  FakeFileDialogs? fileDialogs,
+  FakeFolderOpener? folderOpener,
 }) async {
   tester.view.physicalSize = const Size(1440, 900);
   tester.view.devicePixelRatio = 1;
@@ -30,6 +33,8 @@ Future<AppDatabase> pumpFullApp(
     database: db,
     clock: FixedClock(now ?? DateTime(2027, 1, 5, 9)),
     ids: SequentialIdGenerator('id'),
+    fileDialogs: fileDialogs ?? FakeFileDialogs(),
+    folderOpener: folderOpener ?? FakeFolderOpener(),
   );
   addTearDown(() async {
     // Unmount first so stream subscriptions are cancelled, then let drift's
