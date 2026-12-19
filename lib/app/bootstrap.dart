@@ -7,6 +7,7 @@ import '../core/database/app_database.dart';
 import '../core/database/database_connection.dart';
 import '../core/database/database_location.dart';
 import '../core/errors/result.dart';
+import '../core/instance/single_instance_lock.dart';
 import '../core/utils/app_logger.dart';
 import '../core/utils/app_paths.dart';
 import '../core/utils/date_formatting.dart';
@@ -25,13 +26,30 @@ Future<void> bootstrap() async {
   _installErrorHandlers(logger);
   await initializeAppDateFormatting();
 
+  final lock = await SingleInstanceLock.tryAcquire(
+    SingleInstanceLock.lockFileIn(paths.supportDirectory),
+  );
+  if (lock == null) {
+    logger.w('Another instance is already running');
+    runApp(
+      const StartupErrorApp(
+        message:
+            'Labo PPA est déjà ouvert dans une autre fenêtre. Utilisez '
+            'cette fenêtre : une seule fenêtre à la fois peut enregistrer '
+            'les données, pour ne rien perdre.',
+      ),
+    );
+    return;
+  }
+
   final database = await _openDatabase(paths, logger);
   if (database == null) {
+    await lock.release();
     return;
   }
 
   await configureDependencies(paths: paths, logger: logger, database: database);
-  _closeDatabaseOnExit(logger);
+  _closeOnExit(logger, lock);
 
   logger.i('Labo PPA started. Data folder: ${paths.supportDirectory.path}');
   runApp(LaboPpaApp(router: createAppRouter()));
@@ -75,12 +93,14 @@ Future<AppDatabase?> _openDatabase(AppPaths paths, Logger logger) async {
   }
 }
 
-/// Closes the database cleanly (WAL checkpoint) when the window is closed.
-void _closeDatabaseOnExit(Logger logger) {
+/// Closes the database cleanly (WAL checkpoint) and releases the
+/// single-instance lock when the window is closed.
+void _closeOnExit(Logger logger, SingleInstanceLock lock) {
   AppLifecycleListener(
     onExitRequested: () async {
       logger.i('Exit requested: closing the database');
       await resetDependencies();
+      await lock.release();
       return AppExitResponse.exit;
     },
   );
