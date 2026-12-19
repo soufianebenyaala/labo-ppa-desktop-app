@@ -1,0 +1,13 @@
+import 'tables/job_history.dart';
+
+-- History is append-only (ADR-009): normal application code and SQL alike
+-- cannot change or remove an entry once written.
+CREATE TRIGGER job_history_no_update BEFORE UPDATE ON job_history
+BEGIN
+  SELECT RAISE(ABORT, 'job_history is append-only');
+END;
+
+CREATE TRIGGER job_history_no_delete BEFORE DELETE ON job_history
+BEGIN
+  SELECT RAISE(ABORT, 'job_history is append-only');
+END;

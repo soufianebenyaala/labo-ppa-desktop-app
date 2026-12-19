@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Labo PPA – Suivi des travaux</title>
+<meta name="claude:search" content="Application de gestion d’un laboratoire de prothèse adjointe partielle (PPA) : suivi des dossiers, affectation des prothésistes et praticiens, travaux à refaire, historique de traçabilité et statistiques. Proche d’un outil de suivi de commandes ou de tickets.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f3;--card:#fff;--ink:#16222b;--mute:#5d6b75;--line:#d5dce1;--acc:#0f5c6e;--acc-t:#dcedf1;--red:#c2412d;--red-t:#f9e1dc;--grn:#2f7d4f;--grn-t:#dff0e5;--amb:#a96a07;--amb-t:#f8ecd2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181d;--card:#18232a;--ink:#e6edf0;--mute:#93a3ad;--line:#2b3b45;--acc:#5ab8cc;--acc-t:#173540;--red:#ee8572;--red-t:#3d211c;--grn:#6fcf93;--grn-t:#1a3325;--amb:#e8b560;--amb-t:#3b2e12}}
+:root[data-theme="dark"]{--bg:#10181d;--card:#18232a;--ink:#e6edf0;--mute:#93a3ad;--line:#2b3b45;--acc:#5ab8cc;--acc-t:#173540;--red:#ee8572;--red-t:#3d211c;--grn:#6fcf93;--grn-t:#1a3325;--amb:#e8b560;--amb-t:#3b2e12}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--acc);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header{color:#0b1a20}}
+header h1{font-size:19px;margin:0;font-weight:700}
+header label{font-size:13px;display:flex;gap:8px;align-items:center}
+select,input,textarea,button{font:inherit;color:var(--ink)}
+select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+header select{width:auto}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hbtns button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:6px;padding:5px 10px;cursor:pointer;font-weight:600;font-size:13px}
+.hbtns small{opacity:.9;font-size:12px}
+nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 14px;cursor:pointer;color:var(--mute);font-weight:600;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
+main{padding:18px 20px;max-width:1100px;margin:auto}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.bar>*{flex:1 1 150px}.bar .btn{flex:0 0 auto}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0b1a20}}
+.btn:disabled{opacity:.5;cursor:default}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600}
+.btn.ghost{background:none;color:var(--acc);border:1px solid var(--acc)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+tr:last-child td{border-bottom:0}
+tr.row{cursor:pointer}tr.row:hover{background:var(--bg)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--acc-t);color:var(--acc)}
+.tag.red{background:var(--red-t);color:var(--red)}.tag.grn{background:var(--grn-t);color:var(--grn)}.tag.amb{background:var(--amb-t);color:var(--amb)}
+.late{color:var(--red);font-weight:600}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(620px,94vw);padding:20px;max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .full{grid-column:1/-1}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.log{list-style:none;padding:0;margin:8px 0 0;border-left:2px solid var(--line)}
+.log li{padding:2px 0 8px 12px;font-size:13.5px}.log small{color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi b{display:block;font-size:26px}.kpi span{color:var(--mute);font-size:13px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.panel h3{margin:0 0 10px;font-size:15px}
+.hb{display:grid;grid-template-columns:120px 1fr 52px;gap:8px;align-items:center;margin:6px 0;font-size:13.5px}
+.hb i{display:block;height:14px;background:var(--acc);border-radius:3px;min-width:2px}
+.hb i.r{background:var(--red)}
+.hb em{font-style:normal;color:var(--mute);text-align:right}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.gauge{height:14px;background:var(--bg);border:1px solid var(--line);border-radius:7px;overflow:hidden;margin:8px 0}
+.gauge i{display:block;height:100%;min-width:3px;background:var(--acc)}.gauge i.r{background:var(--red)}
+#warn{background:var(--red-t);color:var(--red);padding:10px 20px;font-weight:600}
+#dirWarn{padding:10px 20px;font-weight:600;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#dirWarn[hidden]{display:none}#dirWarn.red{background:var(--red-t);color:var(--red)}#dirWarn.amb{background:var(--amb-t);color:var(--amb)}#dirWarn span{flex:1 1 320px}
+.note{font-size:12.5px;color:var(--mute);margin-top:18px}
+#print{display:none}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+#print{--card:#fff;--ink:#16222b;--mute:#5d6b75;--line:#c9d2d8;--acc:#0f5c6e;--acc-t:#dcedf1;--red:#b23a26;--red-t:#f9e1dc;--grn:#256a41;--grn-t:#dff0e5;--amb:#8a5605;--amb-t:#f8ecd2}
+body{background:#fff;color:#16222b;font-size:11pt}body>*{display:none!important}body>#print{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print h1{font-size:18pt;margin:0;color:#0f5c6e}#print p{margin:3pt 0 10pt;color:#5d6b75}
+#print table{min-width:0}#print th,#print td{border:1px solid #c9d2d8;padding:5pt 7pt}#print th{background:#0f5c6e;color:#fff;font-size:10pt}#print tr{break-inside:avoid}#print thead{display:table-header-group}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Laboratoire PPA – suivi des travaux</h1>
+  <label>Connecté en tant que <select id="who"></select></label>
+  <div class="hbtns">
+    <button type="button" id="bDir">Enregistrer sur l’ordinateur</button>
+    <button type="button" id="bBk">Sauvegarder</button>
+    <button type="button" id="bRs">Restaurer</button>
+    <button type="button" id="bImp">Importer Excel</button>
+    <button type="button" id="bCsv">Exporter ou imprimer</button>
+    <input type="file" id="fRs" accept=".json" hidden>
+    <input type="file" id="fXl" accept=".xlsx,.xlsm,.csv,.xls" hidden>
+    <small id="bk"></small>
+    <small id="dirS" role="status"></small>
+  </div>
+</header>
+<div id="warn" role="alert" hidden></div>
+<div id="dirWarn" role="status" hidden></div>
+<nav role="tablist">
+  <button role="tab" data-t="jobs" aria-selected="true">Dossiers</button>
+  <button role="tab" data-t="team" aria-selected="false">Équipe et types</button>
+  <button role="tab" data-t="stats" aria-selected="false">Statistiques</button>
+</nav>
+<main id="main"></main>
+
+<dialog id="dlg"></dialog>
+<div id="print"></div>
+
+<script>
+const STATUS=["Reçu","En cours","Terminé"];
+const TYPES=["PPA résine","PPA métallique (châssis)","Réparation","Rebasage","Ajout de dent","Valplast / flexible"];
+const KEY="labo-ppa-v1";
+// Date du jour selon l'heure locale de l'ordinateur (et non l'heure UTC)
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const addDays=(d,n)=>{const x=new Date(String(d).slice(0,10)+"T00:00:00Z");if(isNaN(x))return d;x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=d=>d?d.split("-").reverse().join("/"):"–";
+let S,tab="jobs",flt={q:"",st:"",pr:"",pa:"",re:""};
+
+// Données de départ (reprises de l'ancienne version), utilisées seulement si aucune donnée n'est encore enregistrée
+function seed(){
+  const team=[{id:"t1",n:"Sami Gharbi",r:"proth"},{id:"t2",n:"Amel Jaziri",r:"proth"},{id:"t3",n:"Walid Mejri",r:"proth"},
+    {id:"d1",n:"Dr Hela Trabelsi",r:"prat"},{id:"d2",n:"Dr Karim Ben Salah",r:"prat"},{id:"d3",n:"Dr Nour Khelifi",r:"prat"}];
+  const mk=(i,p,pr,pa,ty,st,off,re,mo)=>({id:"j"+i,num:"PPA-"+String(i).padStart(4,"0"),patient:p,prat:pr,proth:pa,typeSup:ty,typeInf:"",dentsSup:0,dentsInf:0,status:st,recu:addDays(today(),off),prevu:addDays(today(),off+7),refait:re,motif:mo||"",
+    log:[{t:addDays(today(),off)+" 09:00",who:"Chef de laboratoire",txt:"Dossier créé et affecté à "+team.find(x=>x.id===pa).n}]});
+  const jobs=[mk(1,"M. B. A.","d1","t1","PPA résine","En cours",-6,false),mk(2,"Mme L. K.","d2","t2","PPA métallique (châssis)","En cours",-10,false),
+    mk(3,"M. R. S.","d1","t3","Réparation","Terminé",-14,false),mk(4,"Mme F. H.","d3","t1","PPA résine","En cours",-3,true,"Teinte de dents non conforme"),
+    mk(5,"M. T. M.","d2","t2","Rebasage","Reçu",-1,false),mk(6,"Mme S. D.","d3","t3","PPA métallique (châssis)","Terminé",-12,true,"Châssis mal adapté, empreinte à reprendre"),
+    mk(7,"M. A. N.","d1","t2","Valplast / flexible","Terminé",-20,false)];
+  return{team,jobs,types:[...TYPES],user:"chef",n:8,clean:1}}
+// Les données de l'ancienne version sont désormais gardées en entier (aucun dossier n'est retiré)
+function clean(d){d.clean=1}
+const isDay=x=>typeof x==="string"&&/^\d{4}-\d\d-\d\d$/.test(x);
+function fill(d){
+  // Complète les champs manquants des anciennes sauvegardes au lieu de les refuser
+  d.team=d.team.filter(x=>x&&typeof x==="object").map((x,i)=>({...x,id:String(x.id??"x-old-"+i),n:String(x.n??x.nom??""),r:x.r==="prat"||x.r==="resp"?x.r:"proth"})).filter(x=>x.n);
+  d.jobs=d.jobs.filter(j=>j&&typeof j==="object").map((j,i)=>{
+    const recu=isDay(j.recu)?j.recu:today();
+    return{...j,id:String(j.id??"j-old-"+i),num:String(j.num??""),patient:String(j.patient??""),prat:j.prat??"",proth:j.proth??"",
+      status:typeof j.status==="string"&&j.status?j.status:"Reçu",recu,prevu:isDay(j.prevu)?j.prevu:addDays(recu,7),refait:!!j.refait,motif:String(j.motif??""),
+      log:Array.isArray(j.log)?j.log.filter(l=>l&&typeof l==="object").map(l=>({t:String(l.t??""),who:String(l.who??""),txt:String(l.txt??"")})):[]}});
+  if(!Array.isArray(d.types))d.types=null;else d.types=d.types.filter(t=>typeof t==="string"&&t);
+  if(!(+d.n>=1))d.n=1}
+function mig(d){
+  fill(d);
+  clean(d);
+  d.types=d.types||[...TYPES];
+  d.team=d.team.filter(x=>x.r!=="resp");
+  if(!d.user||(d.user!=="chef"&&!d.team.find(x=>x.id===d.user)))d.user="chef";
+  d.jobs.forEach(j=>{
+    if(j.typeSup===undefined&&j.typeInf===undefined){j.typeSup=j.type||"";j.typeInf="";j.dentsSup=0;j.dentsInf=0}
+    delete j.type;
+    if(j.status==="Essayage")j.status="En cours";
+    if(j.status==="Livré")j.status="Terminé";
+    j.log.forEach(l=>{if(l.who==="Resp. laboratoire")l.who="Chef de laboratoire"});
+    if(!STATUS.includes(j.status))j.status="Reçu";
+    if(typeof j.typeSup!=="string")j.typeSup=j.typeSup?String(j.typeSup):"";
+    if(typeof j.typeInf!=="string")j.typeInf=j.typeInf?String(j.typeInf):"";
+    j.dentsSup=j.typeSup?(+j.dentsSup||0):0;j.dentsInf=j.typeInf?(+j.dentsInf||0):0;
+  });
+  const top=d.jobs.reduce((a,j)=>{const x=/^PPA-(\d{1,9})$/i.exec(j.num);return x?Math.max(a,+x[1]):a},0);
+  d.n=Math.max(+d.n||1,top+1);
+  return d}
+// Stockage : IndexedDB (copie de travail rapide), localStorage en secours, et copie de sécurité dans le dossier « Labo PPA » de l'ordinateur
+const $=id=>document.getElementById(id),FILE="labo-ppa-donnees.json";
+let idb=null,dir=null,dirOk=false,dirErr=false,dirT="",chain=Promise.resolve();
+// hold : ne rien enregistrer (autre onglet ouvert, ou données du navigateur illisibles) ; fresh : aucune donnée trouvée au démarrage
+let hold=false,ro=false,broken=false,fresh=false;
+const openDb=()=>new Promise((ok,ko)=>{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error);q.onblocked=()=>ko(new Error("blocked"))});
+const dbGet=k=>new Promise((ok,ko)=>{const q=idb.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
+const dbSet=(k,v)=>new Promise((ok,ko)=>{const t=idb.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>ok();t.onerror=t.onabort=()=>ko(t.error)});
+const valid=d=>d&&typeof d==="object"&&Array.isArray(d.team)&&Array.isArray(d.jobs);
+const hhmm=()=>new Date().toTimeString().slice(0,5).replace(":","h");
+function warn(m){$("warn").hidden=!m;$("warn").textContent=m||""}
+async function load(){
+  let d;
+  try{idb=await openDb()}catch(e){idb=null}
+  if(idb){
+    const raw=await dbGet("data");
+    if(raw){try{d=JSON.parse(raw);if(!valid(d))throw 0}catch(e){
+      // Données illisibles : on les met de côté sans les effacer, et on attend une récupération
+      broken=true;hold=true;try{await dbSet("data-illisible-"+Date.now(),raw)}catch(x){}
+      return mig({team:[],jobs:[],clean:1})}}}
+  if(!d){try{const v=localStorage.getItem(KEY);if(v){const x=JSON.parse(v);if(valid(x))d=x}}catch(e){}}
+  if(!d){fresh=true;d=seed()}
+  return mig(d)}
+function save(){
+  if(hold)return chain;
+  const txt=JSON.stringify(S);
+  chain=chain.then(async()=>{
+    try{if(idb)await dbSet("data",txt);else localStorage.setItem(KEY,txt);warn("")}
+    catch(e){warn("Attention : la dernière modification n’a pas pu être enregistrée dans le navigateur. Cliquez sur « Sauvegarder » avant de fermer la page.")}
+    if(dir&&dirOk)await writeDir(txt);
+  });
+  return chain}
+async function writeFile(n,txt,h=dir){const f=await h.getFileHandle(n,{create:true}),w=await f.createWritable();await w.write(txt);await w.close()}
+async function writeDir(txt){
+  try{await writeFile(FILE,txt);await writeFile("labo-ppa-copie-"+today()+".json",txt);dirErr=false;dirT=new Date().toTimeString().slice(0,5)}
+  catch(e){dirErr=true;try{dirOk=await dir.queryPermission({mode:"readwrite"})==="granted"}catch(x){dirOk=false}}
+  dirUi()}
+// Bandeau bien visible quand la copie de sécurité dans le dossier n'est pas à jour
+function notice(){
+  const el=$("dirWarn");let m="",b="",c="";
+  if(ro){m="L’application est déjà ouverte dans un autre onglet ou une autre fenêtre. Pour ne rien perdre, cet onglet n’enregistre rien : fermez-le et travaillez dans l’autre. (Si l’autre est déjà fermé, rechargez cette page.)";c="red"}
+  else if(broken){m="Les données de ce navigateur sont illisibles. Rien n’a été effacé, mais rien n’est enregistré pour l’instant. Récupérez la dernière copie de votre dossier « Labo PPA ».";b=`<button type="button" class="btn sm" data-act="recover">Récupérer depuis le dossier</button> <button type="button" class="btn sm ghost" data-act="restore">Choisir une sauvegarde</button>`;c="red"}
+  else if(window.showDirectoryPicker&&dir&&(dirErr||!dirOk)){m=dirErr?"⚠ Impossible d’écrire dans le dossier « "+dir.name+" ». Vos modifications sont dans le navigateur, mais la copie de sécurité n’est plus à jour.":"⚠ L’enregistrement dans le dossier « "+dir.name+" » est en pause (Chrome demande à nouveau l’autorisation après un redémarrage). La copie de sécurité n’est pas à jour.";b=`<button type="button" class="btn sm" data-act="dir">Réactiver l’enregistrement</button>`;c="red"}
+  else if(window.showDirectoryPicker&&!dir){m=fresh?"Première ouverture. Si vous avez déjà un dossier « Labo PPA » avec vos données, choisissez-le pour les reprendre. Sinon, choisissez le dossier qui contient ce fichier pour y enregistrer automatiquement vos données.":"Vos données ne sont enregistrées que dans le navigateur. Choisissez le dossier qui contient ce fichier (Documents/Labo PPA) pour avoir une copie de sécurité automatique.";b=`<button type="button" class="btn sm" data-act="dir">Choisir le dossier</button>`;c="amb"}
+  el.hidden=!m;el.className=c;el.innerHTML=m?`<span>${esc(m)}</span> ${b}`:""}
+function dirUi(){
+  const b=$("bDir"),t=$("dirS");notice();
+  if(!window.showDirectoryPicker){b.hidden=true;t.textContent="Enregistrement automatique sur l’ordinateur : ouvrez ce fichier dans Chrome ou Edge.";return}
+  if(!dir){b.textContent="Enregistrer sur l’ordinateur";t.textContent="";return}
+  b.textContent=dirOk?"Changer de dossier":"Réactiver l’enregistrement";
+  t.textContent=dirErr?"⚠ Échec de l’écriture dans « "+dir.name+" »":dirOk?"Enregistré dans « "+dir.name+" »"+(dirT?" à "+dirT:""):"⚠ Enregistrement sur l’ordinateur en pause"}
+const readDirFile=async h=>{try{return await(await(await h.getFileHandle(FILE)).getFile()).text()}catch(e){if(e.name==="NotFoundError")return null;throw e}};
+async function pickDir(){
+  if(ro)return;
+  if(dir&&!dirOk&&!broken){
+    try{dirOk=await dir.requestPermission({mode:"readwrite"})==="granted"}catch(e){dirOk=false}
+    if(dirOk){dirErr=false;await save()}else dirUi();
+    return}
+  let h;try{h=await window.showDirectoryPicker({id:"labo-ppa",mode:"readwrite",startIn:"documents"})}catch(e){if(e.name!=="AbortError")alert("Impossible d’ouvrir ce dossier. Ouvrez le fichier directement dans Chrome ou Edge.");return}
+  // Si le dossier contient déjà des données, ne jamais les écraser sans demander, et jamais par des données vides
+  let old=null;
+  try{old=await readDirFile(h)}catch(e){alert("Le fichier existant est illisible. Rien n’a été modifié.");return}
+  if(old&&old!==JSON.stringify(S)){
+    let d=null;try{d=JSON.parse(old);if(!valid(d))d=null}catch(e){}
+    if(d&&confirm("Ce dossier contient déjà des données ("+d.jobs.length+" dossiers patients).\n\nOK : charger ces données dans l’application"+(fresh||broken?".":" (elles remplacent les "+S.jobs.length+" affichés).")+"\nAnnuler : ne pas les charger."))S=mig(d);
+    else if(fresh||broken||!S.jobs.length){alert("Rien n’a été modifié. Les données du dossier sont conservées.");return}
+    else{
+      if(!confirm("Remplacer le fichier du dossier par les "+S.jobs.length+" dossiers affichés actuellement ?\n\nL’ancien fichier sera gardé sous le nom « labo-ppa-avant-remplacement-….json »."))return;
+      try{await writeFile("labo-ppa-avant-remplacement-"+today()+"-"+hhmm()+".json",old,h)}catch(e){alert("Impossible d’écrire dans ce dossier. Rien n’a été modifié.");return}}
+  }
+  dir=h;dirOk=true;dirErr=false;fresh=false;if(broken){broken=false;hold=ro}
+  if(idb)try{await dbSet("dir",h)}catch(e){}
+  await save();render();dirUi()}
+async function recover(){
+  if(!dir){await pickDir();return}
+  try{dirOk=await dir.requestPermission({mode:"readwrite"})==="granted"}catch(e){dirOk=false}
+  if(!dirOk){dirUi();return}
+  try{const d=JSON.parse(await readDirFile(dir));if(!valid(d))throw 0;S=mig(d)}
+  catch(e){alert("Impossible de lire « "+FILE+" » dans le dossier « "+dir.name+" ». Cliquez sur « Choisir une sauvegarde » et prenez la copie du jour la plus récente (labo-ppa-copie-….json).");dirUi();return}
+  broken=false;hold=ro;dirErr=false;await save();render();dirUi()}
+// Copie des données actuelles avant une restauration ou un ajout (dans le dossier, sinon dans Téléchargements)
+async function safety(tag){
+  if(!S.jobs.length&&!S.team.length)return"";
+  const txt=JSON.stringify(S),n="labo-ppa-avant-"+tag+"-"+today()+"-"+hhmm()+".json";
+  if(dir&&dirOk)try{await writeFile(n,txt);return"Copie de vos données précédentes gardée dans le dossier « "+dir.name+" » : "+n}catch(e){}
+  dl(n,txt,"application/json");return"Copie de vos données précédentes téléchargée : "+n}
+// Un seul onglet à la fois peut enregistrer (sinon le dernier qui enregistre efface le travail de l'autre)
+function lockTab(){
+  if(!navigator.locks)return Promise.resolve(true);
+  return new Promise(res=>{navigator.locks.request("labo-ppa-onglet",{ifAvailable:true},l=>{res(!!l);return l?new Promise(()=>{}):null}).catch(()=>res(true))})}
+const size=b=>{const u=["octets","Ko","Mo","Go","To"];let i=0;while(b>=1000&&i<4){b/=1000;i++}return b.toLocaleString("fr-FR",{maximumFractionDigits:i>1?1:0})+" "+u[i]};
+async function stock(){
+  const txt=JSON.stringify(S),n=S.jobs.length,data=new Blob([txt]).size;
+  let used,max;
+  if(idb){try{const e=await navigator.storage.estimate();used=e.usage;max=e.quota}catch(e){}}
+  else{used=txt.length;max=5*1024*1024}
+  const el=$("stk");if(!el)return;
+  const p=max?Math.min(100,used/max*100):0,free=max?Math.max(0,max-used):0;
+  // 2 octets par caractère dans le navigateur ; plafonné, car l'application ralentit bien avant
+  const left=n?Math.floor(free/(txt.length/n*(idb?2:1))):0;
+  const pc=p>0&&p<.1?"moins de 0,1":p.toLocaleString("fr-FR",{maximumFractionDigits:1});
+  el.innerHTML=`<div><b>${size(data)}</b> pour ${n} dossier${n>1?"s":""}</div>`+(max?`<div class="gauge" role="img" aria-label="${pc} % utilisé"><i class="${p>=80?"r":""}" style="width:${p}%"></i></div><div>${pc} % utilisé – ${size(free)} disponibles dans ce navigateur (estimation)</div>${n?`<div>Place pour ${left>100000?"plus de 100 000":"environ "+left.toLocaleString("fr-FR")} dossiers supplémentaires</div>`:""}${p>=80?'<div class="late">Stockage presque plein : cliquez sur « Sauvegarder », puis supprimez d’anciens dossiers.</div>':""}`:"<div>Ce navigateur n’indique pas l’espace disponible.</div>")}
+async function start(){
+  if(!await lockTab()){ro=true;hold=true}
+  try{S=await load()}catch(e){warn("Impossible de lire les données enregistrées. Rien n’a été modifié : fermez la page puis rouvrez-la.");return}
+  $("bDir").onclick=pickDir;
+  if(idb){
+    try{dir=await dbGet("dir")||null;if(dir)dirOk=await dir.queryPermission({mode:"readwrite"})==="granted"}catch(e){dir=null}
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+  if(broken)dirOk=false;
+  render();dirUi();save()}
+const name=id=>!id?"–":id==="chef"?"Chef de laboratoire":(S.team.find(x=>x.id===id)||{n:"(supprimé)"}).n;
+const stamp=()=>{const d=new Date();return today()+" "+d.toTimeString().slice(0,5)};
+function logit(j,txt){j.log.push({t:stamp(),who:name(S.user),txt})}
+
+function diff(j,f){const ch=[];
+  if(j.status!==f.status)ch.push(`Statut : ${j.status} → ${f.status}`);
+  if(j.proth!==f.proth)ch.push(`Prothésiste : ${name(j.proth)} → ${name(f.proth)}`);
+  if(j.prat!==f.prat)ch.push(`Praticien : ${name(j.prat)} → ${name(f.prat)}`);
+  if(j.refait!==f.refait)ch.push(f.refait?"Marqué à refaire : "+(f.motif||"sans motif"):"Reprise annulée");
+  if(desc(j)!==desc(f))ch.push("Prothèse : "+desc(j)+" → "+desc(f));
+  if(j.prevu!==f.prevu)ch.push(`Date prévue : ${fmt(j.prevu)} → ${fmt(f.prevu)}`);
+  return ch}
+function tag(st){const c={"Reçu":"amb","En cours":"","Essayage":"amb","Terminé":"grn","Livré":"grn"}[st]||"";return `<span class="tag ${c}">${esc(st)}</span>`}
+function opts(list,sel,all){return (all?`<option value="">${all}</option>`:"")+list.map(o=>{const v=o.id??o,l=o.n??o;return `<option value="${esc(v)}"${v===sel?" selected":""}>${esc(l)}</option>`}).join("")}
+
+const tOpts=s=>opts([...new Set([...S.types,s])].filter(Boolean),s,"Aucune");
+const desc=j=>[j.typeSup?`Sup : ${j.typeSup} (${j.dentsSup||0} dents)`:"",j.typeInf?`Inf : ${j.typeInf} (${j.dentsInf||0} dents)`:""].filter(Boolean).join(" ; ");
+const descH=j=>[j.typeSup?`Sup : ${esc(j.typeSup)} (${j.dentsSup||0} dents)`:"",j.typeInf?`Inf : ${esc(j.typeInf)} (${j.dentsInf||0} dents)`:""].filter(Boolean).join("<br>");
+function render(){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===tab));
+  document.getElementById("who").innerHTML=opts([{id:"chef",n:"Chef de laboratoire"},...S.team],S.user);
+  document.getElementById("bk").textContent=S.bk?"Dernière sauvegarde : "+S.bk:"Aucune sauvegarde faite";
+  const m=document.getElementById("main");
+  m.innerHTML=tab==="jobs"?jobsView():tab==="team"?teamView():statsView();
+  if(tab==="stats")stock();
+}
+
+function jobsView(){
+  const q=flt.q.toLowerCase();
+  const L=S.jobs.filter(j=>(!q||(j.num+j.patient).toLowerCase().includes(q))&&(!flt.st||j.status===flt.st)&&(!flt.pr||j.prat===flt.pr)&&(!flt.pa||j.proth===flt.pa)&&(!flt.re||(flt.re==="1")===j.refait))
+    .sort((a,b)=>b.recu.localeCompare(a.recu));
+  const rows=L.map(j=>{const late=j.status!=="Terminé"&&j.prevu<today();
+    return `<tr class="row" tabindex="0" data-open="${j.id}"><td><b>${esc(j.num)}</b></td><td>${esc(j.patient)}</td><td>${descH(j)}</td><td>${esc(name(j.prat))}</td><td>${esc(name(j.proth))}</td><td>${tag(j.status)} ${j.refait?'<span class="tag red">À refaire</span>':""}</td><td>${fmt(j.recu)}</td><td class="${late?"late":""}">${fmt(j.prevu)}${late?" (en retard)":""}</td></tr>`}).join("");
+  return `<div class="bar">
+    <input id="q" placeholder="Rechercher un n° ou un patient" value="${esc(flt.q)}" aria-label="Rechercher">
+    <select data-f="st" aria-label="Statut">${opts(STATUS,flt.st,"Tous les statuts")}</select>
+    <select data-f="pr" aria-label="Praticien">${opts(S.team.filter(x=>x.r==="prat"),flt.pr,"Tous les praticiens")}</select>
+    <select data-f="pa" aria-label="Prothésiste">${opts(S.team.filter(x=>x.r==="proth"),flt.pa,"Tous les prothésistes")}</select>
+    <select data-f="re" aria-label="Refaits"><option value="">Tous les travaux</option><option value="1"${flt.re==="1"?" selected":""}>À refaire seulement</option><option value="0"${flt.re==="0"?" selected":""}>Hors refaits</option></select>
+    <button class="btn" data-new>Nouveau dossier</button></div>
+    <div class="wrap">${L.length?`<table><thead><tr><th>N°</th><th>Patient</th><th>Prothèse (dents)</th><th>Praticien</th><th>Prothésiste</th><th>Statut</th><th>Réception</th><th>Livraison prévue</th></tr></thead><tbody>${rows}</tbody></table>`:`<div class="empty">${S.jobs.length?"Aucun dossier ne correspond. Modifiez les filtres ou créez un nouveau dossier.":"Aucun dossier pour le moment. Ajoutez d’abord vos praticiens et prothésistes dans « Équipe et types », puis cliquez sur « Nouveau dossier » ou « Importer Excel »."}</div>`}</div>
+    <p class="note">Cliquez sur un dossier pour changer son statut, le réaffecter, le marquer à refaire et voir son historique.</p>`;
+}
+
+function teamView(){
+  const sec=(r,t)=>`<div class="panel"><h3>${t}</h3>${S.team.filter(x=>x.r===r).map(x=>`<div class="hb" style="grid-template-columns:1fr auto"><span>${esc(x.n)}</span><button class="btn ghost sm" data-del="${x.id}">Retirer</button></div>`).join("")||'<div class="empty">Aucun membre.</div>'}
+    <div class="bar" style="margin:10px 0 0"><input data-add="${r}" placeholder="Nom complet" aria-label="Nom"><button class="btn sm" data-addbtn="${r}">Ajouter</button></div></div>`;
+  return `<div class="panels">${sec("proth","Prothésistes")}${sec("prat","Praticiens")}${typesPanel()}</div>`;
+}
+
+function typesPanel(){return `<div class="panel"><h3>Types de prothèse</h3>${S.types.map((x,i)=>`<div class="hb" style="grid-template-columns:1fr auto"><span>${esc(x)}</span><button class="btn ghost sm" data-deltype="${i}">Retirer</button></div>`).join("")||'<div class="empty">Aucun type. Ajoutez-en un.</div>'}<div class="bar" style="margin:10px 0 0"><input id="nt" placeholder="Nouveau type de prothèse" aria-label="Nouveau type"><button class="btn sm" data-addtype>Ajouter</button></div></div>`}
+function statsView(){
+  const J=S.jobs,n=J.length,re=J.filter(j=>j.refait).length,fin=J.filter(j=>j.status==="Terminé").length,enc=J.filter(j=>j.status==="En cours").length;
+  const late=J.filter(j=>j.status!=="Terminé"&&j.prevu<today()).length;
+  const P=S.team.filter(x=>x.r==="proth"),D=S.team.filter(x=>x.r==="prat");
+  const by=(L,key,f=()=>true,w=()=>1)=>L.map(x=>({n:x.n,v:J.filter(j=>j[key]===x.id&&f(j)).reduce((s,j)=>s+w(j),0)})).sort((a,b)=>b.v-a.v);
+  const bars=(a,red)=>{const m=Math.max(1,...a.map(x=>x.v));return a.length?a.map(x=>`<div class="hb"><span>${esc(x.n)}</span><i class="${red?"r":""}" style="width:${x.v/m*100}%"></i><em>${x.v}</em></div>`).join(""):'<div class="empty">Aucune donnée.</div>'};
+  const pan=(t,body,full)=>`<div class="panel"${full?' style="grid-column:1/-1"':""}><h3>${t}</h3>${body}</div>`;
+  const TY=[...new Set([...S.types,...J.flatMap(j=>[j.typeSup,j.typeInf])])].filter(Boolean);
+  const tc=t=>J.reduce((s,j)=>s+(j.typeSup===t)+(j.typeInf===t),0);
+  const cell=(p,t)=>J.reduce((s,j)=>s+(j.proth===p.id?(j.typeSup===t)+(j.typeInf===t):0),0);
+  const mat=TY.length&&P.length?`<div class="wrap"><table style="min-width:0"><thead><tr><th>Prothésiste</th>${TY.map(t=>`<th>${esc(t)}</th>`).join("")}</tr></thead><tbody>${P.map(p=>`<tr><td><b>${esc(p.n)}</b></td>${TY.map(t=>`<td>${cell(p,t)||"–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:'<div class="empty">Aucune donnée.</div>';
+  const ST=STATUS.map(s=>({n:s,v:J.filter(j=>j.status===s).length}));
+  const motifs=J.filter(j=>j.refait).map(j=>`<li>${esc(j.num)} – ${esc(j.motif||"motif non renseigné")} <small>(${esc(name(j.proth))}, ${esc(name(j.prat))})</small></li>`).join("");
+  return `<div class="kpis"><div class="kpi"><b>${n}</b><span>Dossiers au total</span></div><div class="kpi"><b>${enc}</b><span>Cas en cours</span></div><div class="kpi"><b>${fin}</b><span>Travaux terminés (livrés)</span></div>
+    <div class="kpi"><b>${n?Math.round(re/n*100):0} %</b><span>Travaux à refaire (${re})</span></div><div class="kpi"><b>${late}</b><span>En retard</span></div></div>
+    <div class="panels">
+    ${pan("Espace de stockage",'<div id="stk">Calcul…</div>',1)}
+    ${pan("Dossiers par prothésiste",bars(by(P,"proth")))}
+    ${pan("Cas en cours par prothésiste",bars(by(P,"proth",j=>j.status==="En cours")))}
+    ${pan("Travaux livrés (terminés) par prothésiste",bars(by(P,"proth",j=>j.status==="Terminé")))}
+    ${pan("Travaux à refaire par prothésiste",bars(by(P,"proth",j=>j.refait),1),0)}
+    ${pan("Prothèses par type (sup + inf)",bars(TY.map(t=>({n:t,v:tc(t)})).sort((a,b)=>b.v-a.v)))}
+    ${pan("Prothésiste par type de prothèse",mat,1)}
+    ${pan("Dossiers par praticien",bars(by(D,"prat")))}
+    ${pan("Travaux à refaire par praticien",bars(by(D,"prat",j=>j.refait),1))}
+    ${pan("Répartition par statut",bars(ST))}
+    ${pan("Motifs de reprise",motifs?`<ul class="log">${motifs}</ul>`:'<div class="empty">Aucun travail à refaire.</div>')}</div>`;
+}
+
+function openJob(id){
+  const j=id?S.jobs.find(x=>x.id===id):null,d=document.getElementById("dlg"),P=S.team.filter(x=>x.r==="prat"),A=S.team.filter(x=>x.r==="proth");
+  const v=j||{num:"PPA-"+String(S.n).padStart(4,"0"),patient:"",prat:P[0]?.id,proth:A[0]?.id,typeSup:S.types[0]||"",typeInf:"",dentsSup:0,dentsInf:0,status:"Reçu",recu:today(),prevu:addDays(today(),7),refait:false,motif:"",log:[]};
+  d.innerHTML=`<form method="dialog" id="jf"><h2 style="margin-top:0">${j?"Dossier "+esc(v.num):"Nouveau dossier"}</h2><div class="grid f">
+   <div><label>N° de dossier</label><input name="num" value="${esc(v.num)}" required></div>
+   <div><label>Patient (initiales ou n° de fiche)</label><input name="patient" value="${esc(v.patient)}" required></div>
+   <div><label>Praticien</label><select name="prat">${opts(P,v.prat,v.prat?"":"À choisir")}</select></div>
+   <div><label>Prothésiste affecté</label><select name="proth">${opts(A,v.proth,v.proth?"":"À choisir")}</select></div>
+   <div class="full"><b>Prothèse supérieure (maxillaire)</b></div>
+   <div><label>Type</label><select name="typeSup">${tOpts(v.typeSup)}</select></div>
+   <div><label>Nombre de dents</label><input type="number" name="dentsSup" min="0" max="16" value="${v.dentsSup||0}"></div>
+   <div class="full"><b>Prothèse inférieure (mandibulaire)</b></div>
+   <div><label>Type</label><select name="typeInf">${tOpts(v.typeInf)}</select></div>
+   <div><label>Nombre de dents</label><input type="number" name="dentsInf" min="0" max="16" value="${v.dentsInf||0}"></div>
+   <div><label>Statut</label><select name="status">${opts(STATUS,v.status)}</select></div>
+   <div><label>Date de réception</label><input type="date" name="recu" value="${v.recu}"></div>
+   <div><label>Livraison prévue</label><input type="date" name="prevu" value="${v.prevu}"></div>
+   <div class="full"><label><input type="checkbox" name="refait" style="width:auto"${v.refait?" checked":""}> Travail à refaire</label></div>
+   <div class="full"><label>Motif de la reprise</label><textarea name="motif" rows="2">${esc(v.motif)}</textarea></div></div>
+   ${j?`<h3 style="margin:16px 0 0;font-size:15px">Historique</h3><ul class="log">${[...v.log].reverse().map(l=>`<li><small>${esc(l.t)} – ${esc(l.who)}</small><br>${esc(l.txt)}</li>`).join("")}</ul>`:""}
+   <p id="err" class="late" role="alert"></p><div class="bar" style="margin:16px 0 0;justify-content:flex-end">${j?'<button type="button" class="btn ghost" data-rm>Supprimer</button>':""}<button type="button" class="btn ghost" data-close>Annuler</button><button class="btn" value="ok">Enregistrer</button></div></form>`;
+  d.dataset.id=id||"";d.showModal();
+  d.querySelector("[data-close]").onclick=()=>d.close();
+  const rm=d.querySelector("[data-rm]");
+  if(rm)rm.onclick=()=>{if(rm.dataset.sure){S.jobs=S.jobs.filter(x=>x.id!==id);save();d.close();render()}else{rm.dataset.sure=1;rm.textContent="Confirmer la suppression"}};
+  d.querySelector("#jf").onsubmit=e=>{
+    const f=Object.fromEntries(new FormData(e.target));f.refait=!!f.refait;
+    if(!f.typeSup&&!f.typeInf){e.preventDefault();d.querySelector("#err").textContent="Choisissez au moins un type de prothèse (supérieure ou inférieure).";return}
+    f.dentsSup=f.typeSup?(+f.dentsSup||0):0;f.dentsInf=f.typeInf?(+f.dentsInf||0):0;
+    if(j){const ch=diff(j,f);
+      Object.assign(j,f);ch.forEach(c=>logit(j,c));if(!ch.length)logit(j,"Dossier modifié");
+    }else{const nj={id:"j"+Date.now(),...f,log:[]};logit(nj,"Dossier créé et affecté à "+name(f.proth));S.jobs.push(nj);S.n++}
+    save();render();
+  };
+}
+
+document.addEventListener("click",e=>{
+  const act=e.target.closest("[data-act]");if(act){const a=act.dataset.act;a==="dir"?pickDir():a==="recover"?recover():restoreDlg();return}
+  const t=e.target.closest("[data-t]");if(t){tab=t.dataset.t;render();return}
+  if(e.target.closest("[data-new]")){openJob();return}
+  const o=e.target.closest("[data-open]");if(o){openJob(o.dataset.open);return}
+  const del=e.target.closest("[data-del]");if(del){
+    const used=S.jobs.some(j=>j.prat===del.dataset.del||j.proth===del.dataset.del);
+    if(used&&!del.dataset.sure){del.dataset.sure=1;del.textContent="Des dossiers y sont liés. Confirmer ?";return}
+    S.team=S.team.filter(x=>x.id!==del.dataset.del);if(S.user!=="chef"&&!S.team.find(x=>x.id===S.user))S.user="chef";save();render();return}
+  const dt=e.target.closest("[data-deltype]");if(dt){S.types.splice(+dt.dataset.deltype,1);save();render();return}
+  if(e.target.closest("[data-addtype]")){const i=document.getElementById("nt"),v=i.value.trim();if(v&&!S.types.includes(v)){S.types.push(v);save();render()}return}
+  const ab=e.target.closest("[data-addbtn]");if(ab){const r=ab.dataset.addbtn,i=document.querySelector(`[data-add="${r}"]`);
+    if(i.value.trim()){S.team.push({id:"x"+Date.now(),n:i.value.trim(),r});save();render()}}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.open)openJob(e.target.dataset.open)});
+document.addEventListener("change",e=>{
+  if(e.target.id==="who"){S.user=e.target.value;save()}
+  if(e.target.dataset.f){flt[e.target.dataset.f]=e.target.value;render()}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){flt.q=e.target.value;const p=e.target.selectionStart;render();const q=document.getElementById("q");q.focus();q.setSelectionRange(p,p)}});
+function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+document.getElementById("bBk").onclick=()=>{S.bk=stamp();save();dl("sauvegarde-labo-ppa-"+today()+".json",JSON.stringify(S),"application/json");render()};
+// ---------- Restaurer une sauvegarde, ou ajouter les données d'une ancienne version ----------
+const pkN=n=>nrm(n).replace(/^(dr|docteur|pr) /,"");
+const jKey=j=>nrm(j.num)+"|"+nrm(j.patient),jKeys=j=>[jKey(j),...(j.ancienNum?[nrm(j.ancienNum)+"|"+nrm(j.patient)]:[])];
+// Prépare l'ajout : personnes et types fusionnés par nom, dossiers déjà présents (même n° et même patient) ignorés
+function mergePlan(d){
+  const team=[],idMap={},types=[],jobs=[],have=new Set(S.jobs.flatMap(jKeys)),nums=new Set(S.jobs.map(j=>nrm(j.num)));let same=0;const t=Date.now();
+  d.team.forEach(x=>{const m=[...S.team,...team].find(y=>y.r===x.r&&pkN(y.n)===pkN(x.n));if(m)idMap[x.id]=m.id;else{const nx={id:"x"+t+"-m"+team.length,n:x.n,r:x.r};team.push(nx);idMap[x.id]=nx.id}});
+  [...d.types,...d.jobs.flatMap(j=>[j.typeSup,j.typeInf])].filter(Boolean).forEach(x=>{if(![...S.types,...types].some(y=>nrm(y)===nrm(x)))types.push(x)});
+  d.jobs.forEach((j,i)=>{const k=jKeys(j);if(k.some(x=>have.has(x))){same++;return}k.forEach(x=>have.add(x));
+    jobs.push({...j,id:"j"+t+"-m"+i,prat:idMap[j.prat]||"",proth:idMap[j.proth]||"",log:j.log.map(l=>({...l})),renum:!nrm(j.num)||nums.has(nrm(j.num))});nums.add(nrm(j.num))});
+  return{team,types,jobs,same}}
+function applyMerge(m){
+  S.team.push(...m.team);S.types.push(...m.types);
+  m.jobs.forEach(({renum,...j})=>{const was=j.num;if(renum){if(was)j.ancienNum=j.ancienNum||was;j.num="PPA-"+String(S.n++).padStart(4,"0")}
+    logit(j,"Ajouté depuis une ancienne sauvegarde"+(renum&&was?" (ancien n° "+was+")":""));S.jobs.push(j)});
+  mig(S)}
+const mSum=m=>`${m.jobs.length} dossier${m.jobs.length>1?"s":""} nouveau${m.jobs.length>1?"x":""}, ${m.team.length} personne${m.team.length>1?"s":""} et ${m.types.length} type${m.types.length>1?"s":""} de prothèse à ajouter${m.same?` – ${m.same} dossier${m.same>1?"s":""} déjà présent${m.same>1?"s":""}, ignoré${m.same>1?"s":""}`:""}`;
+// Données laissées par l'ancienne version (sans dossier) dans ce navigateur
+function oldLocal(){
+  if(!idb)return null;
+  try{const v=localStorage.getItem(KEY);if(!v)return null;const d=JSON.parse(v);if(!valid(d))return null;const m=mergePlan(mig(d));return m.jobs.length?m:null}catch(e){return null}}
+async function doMerge(m){
+  const d=$("dlg"),note=await safety("ajout");applyMerge(m);broken=false;hold=ro;await save();tab="jobs";render();dirUi();
+  d.innerHTML=`<h2 style="margin-top:0">Données ajoutées</h2><p>${m.jobs.length} dossier(s), ${m.team.length} personne(s) et ${m.types.length} type(s) ajoutés.</p>${note?`<p class="note">${esc(note)}</p>`:""}<div class="bar" style="margin:16px 0 0;justify-content:flex-end"><button type="button" class="btn" data-x>Fermer</button></div>`;
+  d.querySelector("[data-x]").onclick=()=>d.close();if(!d.open)d.showModal()}
+async function doReplace(src){
+  const d=$("dlg"),note=await safety("restauration");S=mig(src);broken=false;hold=ro;await save();render();dirUi();
+  d.innerHTML=`<h2 style="margin-top:0">Sauvegarde restaurée</h2><p>${S.jobs.length} dossier(s) chargés.</p>${note?`<p class="note">${esc(note)}</p>`:""}<div class="bar" style="margin:16px 0 0;justify-content:flex-end"><button type="button" class="btn" data-x>Fermer</button></div>`;
+  d.querySelector("[data-x]").onclick=()=>d.close();if(!d.open)d.showModal()}
+function restoreDlg(){
+  if(ro)return;
+  const d=$("dlg"),ls=oldLocal();
+  d.innerHTML=`<h2 style="margin-top:0">Restaurer ou ajouter des données</h2>
+   <p>Choisissez un fichier de sauvegarde (.json) : « sauvegarde-labo-ppa-… », « labo-ppa-donnees.json » ou une copie du jour « labo-ppa-copie-… ». Vous pourrez ensuite choisir de l’<b>ajouter</b> à vos données ou de <b>tout remplacer</b>.</p>
+   ${ls?`<div class="panel"><b>Données de l’ancienne version trouvées dans ce navigateur</b><p style="margin:6px 0">${esc(mSum(ls))}.</p><button type="button" class="btn sm" id="rl">Ajouter à mes données</button></div>`:""}
+   <p class="note">Avant tout changement, une copie de vos données actuelles est gardée (dans votre dossier « Labo PPA », sinon dans Téléchargements).</p>
+   <div class="bar" style="margin:16px 0 0;justify-content:flex-end"><button type="button" class="btn ghost" data-x>Annuler</button><button type="button" class="btn" id="rf">Choisir un fichier</button></div>`;
+  d.querySelector("[data-x]").onclick=()=>d.close();$("rf").onclick=()=>$("fRs").click();
+  if(ls)$("rl").onclick=()=>doMerge(ls);
+  if(!d.open)d.showModal()}
+function fileDlg(src,fname){
+  const d=$("dlg"),m=mergePlan(mig(JSON.parse(JSON.stringify(src))));
+  d.innerHTML=`<h2 style="margin-top:0">Restaurer ou ajouter des données</h2><p>Fichier : <b>${esc(fname)}</b> – ${src.jobs.length} dossier${src.jobs.length>1?"s":""}${src.bk?", sauvegardé le "+esc(src.bk):""}.</p>
+   <div class="panel" style="margin-bottom:10px"><b>Ajouter à mes données</b><p style="margin:6px 0">${esc(mSum(m))}. Vos ${S.jobs.length} dossiers actuels sont gardés.</p><button type="button" class="btn sm" id="ra"${m.jobs.length||m.team.length||m.types.length?"":" disabled"}>Ajouter</button></div>
+   <div class="panel"><b>Remplacer toutes mes données</b><p style="margin:6px 0">Les ${S.jobs.length} dossiers actuels sont remplacés par ceux du fichier.</p><button type="button" class="btn sm ghost" id="rr">Remplacer</button></div>
+   <p class="note">Dans les deux cas, une copie de vos données actuelles est gardée avant le changement.</p>
+   <div class="bar" style="margin:16px 0 0;justify-content:flex-end"><button type="button" class="btn ghost" data-x>Annuler</button></div>`;
+  d.querySelector("[data-x]").onclick=()=>d.close();$("ra").onclick=()=>doMerge(m);
+  $("rr").onclick=e=>{const b=e.target;if(b.dataset.sure)doReplace(src);else{b.dataset.sure=1;b.textContent="Confirmer le remplacement"}};
+  if(!d.open)d.showModal()}
+document.getElementById("bRs").onclick=restoreDlg;
+document.getElementById("fRs").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{let d;try{d=JSON.parse(String(r.result).replace(/^\ufeff/,""));if(!valid(d))throw 0;mig(JSON.parse(JSON.stringify(d)))}catch(x){alert("Ce fichier n’est pas une sauvegarde valide du laboratoire PPA.");return}
+    fileDlg(d,f.name)};
+  r.readAsText(f);e.target.value=""};
+// ---------- Export lisible : vrai fichier Excel mis en forme, et page à imprimer / PDF ----------
+const xe=s=>esc(String(s??"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,""));
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+function zip(files){
+  const te=new TextEncoder(),P=[],C=[];let off=0;
+  const hd=(len,f)=>{const b=new Uint8Array(len),v=new DataView(b.buffer);f((o,x)=>v.setUint16(o,x,true),(o,x)=>v.setUint32(o,x,true));return b};
+  for(const[n,t]of files){const nb=te.encode(n),d=te.encode(t);let c=~0;for(const x of d)c=CRC[(c^x)&255]^(c>>>8);c=~c>>>0;
+    P.push(hd(30,(s,l)=>{l(0,0x04034b50);s(4,20);s(12,33);l(14,c);l(18,d.length);l(22,d.length);s(26,nb.length)}),nb,d);
+    C.push(hd(46,(s,l)=>{l(0,0x02014b50);s(4,20);s(6,20);s(14,33);l(16,c);l(20,d.length);l(24,d.length);s(28,nb.length);l(42,off)}),nb);
+    off+=30+nb.length+d.length}
+  const cs=C.reduce((a,b)=>a+b.length,0);
+  return new Blob([...P,...C,hd(22,(s,l)=>{l(0,0x06054b50);s(8,files.length);s(10,files.length);l(12,cs);l(16,off)})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+// Styles : numéro = position dans cellXfs
+const ST_={base:0,title:1,sub:2,head:3,txt:4,bold:5,ctr:6,date:7,late:8,amb:9,blue:10,grn:11,red:12};
+function stylesXml(){
+  const font=(c,b,z)=>`<font>${b?"<b/>":""}<sz val="${z||11}"/><color rgb="FF${c}"/><name val="Calibri"/><family val="2"/></font>`,fill=c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const side=["left","right","top","bottom"].map(s=>`<${s} style="thin"><color rgb="FFC9D2D8"/></${s}>`).join("");
+  const xf=(f,l,b,h,n)=>`<xf numFmtId="${n||0}" fontId="${f}" fillId="${l}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"${h?` horizontal="${h}"`:b?' horizontal="left" indent="1"':""}${b?' wrapText="1"':""}/></xf>`;
+  const X=[xf(0,0,0),xf(1,0,0),xf(2,0,0),xf(3,2,1,"center"),xf(0,0,1),xf(4,0,1),xf(0,0,1,"center"),xf(0,0,1,"center",164),xf(5,3,1,"center",164),xf(6,4,1,"center"),xf(7,5,1,"center"),xf(8,6,1,"center"),xf(5,3,1,"center")];
+  return `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="9">${font("16222B")}${font("0F5C6E",1,18)}${font("5D6B75",0,11)}${font("FFFFFF",1)}${font("16222B",1)}${font("B23A26",1)}${font("8A5605",1)}${font("0F5C6E",1)}${font("256A41",1)}</fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill("0F5C6E")}${fill("F9E1DC")}${fill("F8ECD2")}${fill("DCEDF1")}${fill("DFF0E5")}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${side}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${X.length}">${X.join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`}
+const colN=i=>i<26?String.fromCharCode(65+i):colN(Math.floor(i/26)-1)+colN(i%26);
+// sheets : {name,title,sub,cols:[[titre,largeur]],rows:[[[valeur,style]]]}
+function xlsx(sheets){
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',O="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const cell=(r,i,[v,s])=>{const a=`r="${colN(i)}${r}" s="${s}"`;if(v===""||v==null)return `<c ${a}/>`;
+    if((s===ST_.date||s===ST_.late)&&/^\d{4}-\d\d-\d\d$/.test(v))return `<c ${a}><v>${Date.parse(v)/864e5+25569}</v></c>`;
+    return typeof v==="number"?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`};
+  const sheet=(s,k)=>{const L=colN(s.cols.length-1),row=(r,c,ht)=>`<row r="${r}"${ht?` ht="${ht}" customHeight="1"`:""}>${c.map((x,i)=>cell(r,i,x)).join("")}</row>`;
+    return H+`<worksheet ${M}><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0"${k?"":' tabSelected="1"'} workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="20"/><cols>${s.cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c[1]}" customWidth="1"/>`).join("")}</cols><sheetData>${row(1,[[s.title,ST_.title]],30)}${row(2,[[s.sub,ST_.sub]],20)}${row(4,s.cols.map(c=>[c[0],ST_.head]),34)}${s.rows.map((r,i)=>row(i+5,r)).join("")}</sheetData><autoFilter ref="A4:${L}${s.rows.length+4}"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;CPage &amp;P / &amp;N</oddFooter></headerFooter></worksheet>`};
+  return zip([["[Content_Types].xml",H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels",H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",H+`<workbook ${M} xmlns:r="${O}"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets><definedNames>${sheets.map((s,i)=>`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.name)}'!$A$4:$${colN(s.cols.length-1)}$${s.rows.length+4}</definedName>`).join("")}${sheets.map((s,i)=>`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${xe(s.name)}'!$4:$4</definedName>`).join("")}</definedNames></workbook>`],
+    ["xl/_rels/workbook.xml.rels",H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${O}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="${O}/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml",H+stylesXml()],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheet(s,i)])])}
+const isLate=j=>j.status!=="Terminé"&&j.prevu<today();
+const XCOLS=[["N°",12],["Patient",22],["Praticien",22],["Prothésiste",20],["Prothèse supérieure",24],["Dents sup.",12],["Prothèse inférieure",24],["Dents inf.",12],["Statut",13],["Reçu le",13],["Livraison prévue",18],["À refaire",12],["Motif de la reprise",34]];
+function repData(pr){
+  const L=S.jobs.filter(j=>!pr||j.prat===pr).sort((a,b)=>b.recu.localeCompare(a.recu)),c=f=>L.filter(f).length;
+  return{L,title:pr?name(pr):"Laboratoire PPA – Suivi des travaux",
+    sub:`${pr?"Laboratoire PPA – ":""}Situation au ${fmt(today())} : ${L.length} dossier${L.length>1?"s":""} – ${c(j=>j.status==="Reçu")} reçu(s), ${c(j=>j.status==="En cours")} en cours, ${c(j=>j.status==="Terminé")} terminé(s) – ${c(isLate)} en retard, ${c(j=>j.refait)} à refaire`}}
+function exportXlsx(pr){
+  const R=repData(pr),s=ST_,who=id=>id?name(id):"";
+  const keep=r=>pr?r.filter((_,i)=>i!==2):r;
+  const sheets=[{name:"Dossiers",title:R.title,sub:R.sub,cols:keep(XCOLS),rows:R.L.map(j=>keep([[j.num,s.bold],[j.patient,s.bold],[who(j.prat),s.txt],[who(j.proth),s.txt],
+    [j.typeSup,s.txt],[j.dentsSup||"",s.ctr],[j.typeInf,s.txt],[j.dentsInf||"",s.ctr],[j.status,{"Reçu":s.amb,"En cours":s.blue,"Terminé":s.grn}[j.status]||s.ctr],
+    [j.recu,s.date],[j.prevu,isLate(j)?s.late:s.date],[j.refait?"Oui":"Non",j.refait?s.red:s.ctr],[j.motif,s.txt]]))}];
+  if(!pr)sheets.push({name:"Historique",title:"Historique des dossiers",sub:"Toutes les modifications, dossier par dossier",cols:[["N°",12],["Patient",22],["Quand",18],["Par",24],["Modification",70]],
+    rows:R.L.flatMap(j=>j.log.map(l=>[[j.num,s.bold],[j.patient,s.txt],[l.t.replace(/^(\d{4})-(\d\d)-(\d\d)/,"$3/$2/$1"),s.ctr],[l.who,s.txt],[l.txt,s.txt]]))});
+  dl(fileN(pr)+".xlsx",xlsx(sheets))}
+const fileN=pr=>("dossiers "+(pr?name(pr):"labo PPA")+" "+today()).replace(/[^\p{L}\p{N} ._-]/gu,"");
+function printRep(pr){
+  const R=repData(pr),pt=(t,n)=>t?esc(t)+(n?`<br><small>${n} dent${n>1?"s":""}</small>`:""):"–";
+  $("print").innerHTML=`<h1>${esc(R.title)}</h1><p>${esc(R.sub)}</p><table><thead><tr><th>N°</th><th>Patient</th>${pr?"":"<th>Praticien</th>"}<th>Prothèse supérieure</th><th>Prothèse inférieure</th><th>Statut</th><th>Reçu le</th><th>Livraison prévue</th><th>Remarque</th></tr></thead><tbody>${R.L.map(j=>`<tr><td><b>${esc(j.num)}</b></td><td><b>${esc(j.patient)}</b></td>${pr?"":`<td>${esc(name(j.prat))}</td>`}<td>${pt(j.typeSup,j.dentsSup)}</td><td>${pt(j.typeInf,j.dentsInf)}</td><td>${tag(j.status)}</td><td>${fmt(j.recu)}</td><td class="${isLate(j)?"late":""}">${fmt(j.prevu)}${isLate(j)?"<br>en retard":""}</td><td>${j.refait?`<b class="late">À refaire</b>${j.motif?"<br>"+esc(j.motif):""}`:""}</td></tr>`).join("")}</tbody></table>`;
+  const t=document.title;document.title=fileN(pr);window.print();document.title=t}
+$("bCsv").onclick=()=>{
+  const d=$("dlg");
+  d.innerHTML=`<h2 style="margin-top:0">Exporter ou imprimer</h2><div class="f"><label for="xp">Dossiers à inclure</label><select id="xp">${opts(S.team.filter(x=>x.r==="prat"),flt.pr,"Tous les praticiens")}</select></div>
+   <p class="note">Choisissez un praticien pour préparer un document qui ne contient que ses patients. Pour un PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.</p>
+   <div class="bar" style="margin:16px 0 0;justify-content:flex-end"><button type="button" class="btn ghost" id="xc">Annuler</button><button type="button" class="btn ghost" id="xw">Imprimer ou PDF</button><button type="button" class="btn" id="xx">Fichier Excel</button></div>`;
+  $("xc").onclick=()=>d.close();$("xx").onclick=()=>{const p=$("xp").value;d.close();exportXlsx(p)};$("xw").onclick=()=>{const p=$("xp").value;d.close();printRep(p)};
+  d.showModal()};
+// ---------- Import Excel (.xlsx) et CSV, sans connexion ----------
+const nrm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const COLS={num:["n","no","num","numero","n dossier","no dossier","n de dossier","numero dossier","numero de dossier","dossier","reference","ref"],
+  patient:["patient","patients","nom","nom patient","nom du patient","nom et prenom","nom prenom","patient initiales ou n de fiche"],prenom:["prenom","prenom patient","prenom du patient"],
+  prat:["praticien","medecin","docteur","dr","dentiste","medecin dentiste"],proth:["prothesiste","prothesiste affecte","technicien"],
+  typeSup:["type sup","type superieur","type superieure","prothese sup","prothese superieure","type","type de prothese","prothese"],dentsSup:["dents sup","nombre de dents sup","dents superieures","dents","nombre de dents","nb dents"],
+  typeInf:["type inf","type inferieur","type inferieure","prothese inf","prothese inferieure"],dentsInf:["dents inf","nombre de dents inf","dents inferieures"],
+  status:["statut","etat","status"],recu:["reception","date de reception","date reception","recu","recu le","date"],prevu:["livraison prevue","date de livraison","date livraison","livraison","date prevue","date de livraison prevue"],
+  refait:["a refaire","refait","travail a refaire"],motif:["motif","motif de la reprise","motif de reprise"]};
+async function unzip(buf){
+  const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder(),F={};let e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("zip");
+  let p=v.getUint32(e+16,true);
+  for(let k=v.getUint16(e+10,true);k>0;k--){
+    const nl=v.getUint16(p+28,true),o=v.getUint32(p+42,true);
+    F[td.decode(u.subarray(p+46,p+46+nl))]={m:v.getUint16(p+10,true),s:v.getUint32(p+20,true),o};
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+  return async n=>{const f=F[n];if(!f)return null;
+    const a=f.o+30+v.getUint16(f.o+26,true)+v.getUint16(f.o+28,true),raw=u.subarray(a,a+f.s);
+    const txt=f.m===0?td.decode(raw):await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    return new DOMParser().parseFromString(txt,"application/xml")}}
+const els=(x,n)=>x?[...x.getElementsByTagNameNS("*",n)]:[];
+const serial=(n,b)=>new Date(Math.round((Math.floor(n)-(b?24107:25569))*864e5)).toISOString().slice(0,10);
+async function readXlsx(buf){
+  const get=await unzip(buf),wb=await get("xl/workbook.xml");if(!wb)throw new Error("xlsx");
+  const rel={};els(await get("xl/_rels/workbook.xml.rels"),"Relationship").forEach(r=>{const t=r.getAttribute("Target");rel[r.getAttribute("Id")]=t[0]==="/"?t.slice(1):"xl/"+t});
+  const text=x=>els(x,"t").filter(t=>t.parentNode.localName!=="rPh").map(t=>t.textContent).join("");
+  const ss=els(await get("xl/sharedStrings.xml"),"si").map(text),sty=await get("xl/styles.xml"),cf={};
+  els(sty,"numFmt").forEach(f=>cf[f.getAttribute("numFmtId")]=f.getAttribute("formatCode"));
+  const isD=els(els(sty,"cellXfs")[0],"xf").map(x=>{const i=+x.getAttribute("numFmtId");return cf[i]!==undefined?/[dy]/i.test(cf[i].replace(/"[^"]*"|\[[^\]]*\]|\\./g,"")):(i>=14&&i<=17)||i===22||(i>=27&&i<=36)||(i>=50&&i<=58)});
+  const b4=/^(1|true)$/.test(els(wb,"workbookPr")[0]?.getAttribute("date1904")||""),out=[];
+  for(const s of els(wb,"sheet")){
+    const id=[...s.attributes].find(a=>a.localName==="id"&&a.name!=="id"),x=id&&await get(rel[id.value]);if(!x)continue;
+    const rows=[];els(x,"row").forEach(r=>{const row=[];let i=-1;
+      for(const c of els(r,"c")){
+        const ref=(c.getAttribute("r")||"").match(/^[A-Z]+/);i=ref?[...ref[0]].reduce((a,l)=>a*26+l.charCodeAt(0)-64,0)-1:i+1;
+        const t=c.getAttribute("t"),val=els(c,"v")[0]?.textContent??"";
+        row[i]=t==="s"?ss[+val]??"":t==="inlineStr"?text(c):t==="b"?(val==="1"?"Oui":"Non"):t==="e"?"":(!t||t==="n")&&val!==""&&isD[+c.getAttribute("s")||0]?serial(+val,b4):val}
+      rows[(+r.getAttribute("r")||rows.length+1)-1]=row});
+    out.push(rows)}
+  return out}
+function readCsv(buf){
+  let s;try{s=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(e){s=new TextDecoder("windows-1252").decode(buf)}
+  const l=s.split(/\r?\n/,1)[0],sep=[";","\t",","].sort((a,b)=>l.split(b).length-l.split(a).length)[0],R=[[""]];let q=false;
+  for(let i=0;i<s.length;i++){const c=s[i],r=R[R.length-1],k=r.length-1;
+    if(q){if(c==='"'){if(s[i+1]==='"'){r[k]+='"';i++}else q=false}else r[k]+=c}
+    else if(c==='"'&&r[k]==="")q=true;else if(c===sep)r.push("");else if(c==="\n")R.push([""]);else if(c!=="\r")r[k]+=c}
+  return[R]}
+function pDate(x){x=String(x??"").trim();let m,y,mo,d;
+  if(/^\d{5}(\.\d+)?$/.test(x))return serial(+x);
+  if(m=x.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))[,y,mo,d]=m;
+  else if(m=x.match(/^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4}|\d{2})(?!\d)/)){[,d,mo,y]=m;if(y.length===2)y="20"+y}
+  else return null;
+  const i=`${y}-${mo.padStart(2,"0")}-${d.padStart(2,"0")}`,t=new Date(i+"T00:00:00Z");
+  return isNaN(t)||t.toISOString().slice(0,10)!==i?null:i}
+// Repère la ligne d'en-têtes : celle qui contient une colonne patient et le plus de colonnes connues
+function findTable(sheets){let best=null;
+  sheets.forEach(rows=>rows.slice(0,20).forEach((r,ri)=>{const map={},un=[];
+    Array.from(r,nrm).forEach((h,i)=>{if(!h)return;const k=Object.keys(COLS).find(k=>COLS[k].includes(h));if(k&&map[k]===undefined)map[k]=i;else if(h!=="historique")un.push(String(r[i]).trim())});
+    const c=Object.keys(map).length;if(map.patient!==undefined&&(!best||c>best.c))best={c,map,un,rows:rows.slice(ri+1).map((cells,k)=>({cells,line:ri+k+2})).filter(Boolean)}}));
+  return best}
+function plan(T,mode){
+  const R={add:[],upd:[],same:0,skip:0,bad:[],notes:[],team:[],types:[]},seen=new Set(),by=new Map();
+  if(mode!=="replace")S.jobs.forEach(j=>by.set(nrm(j.num),j));
+  const pk=n=>nrm(n).replace(/^(dr|docteur|pr) /,"");
+  const who=(n,r)=>{let m=[...S.team,...R.team].find(x=>x.r===r&&pk(x.n)===pk(n));if(!m){m={id:"x"+Date.now()+"-"+R.team.length,n,r};R.team.push(m)}return m.id};
+  const type=n=>{const m=[...S.types,...R.types].find(t=>nrm(t)===nrm(n));if(m)return m;R.types.push(n);return n};
+  for(const{cells,line}of T.rows){
+    const g=k=>T.map[k]===undefined?"":String(cells[T.map[k]]??"").trim();
+    if(!Object.keys(T.map).some(g))continue;
+    const num=g("num"),key=nrm(num),old=key&&by.get(key),f={};
+    if(key&&seen.has(key)){R.bad.push(`Ligne ${line} : n° ${num} en double dans le fichier`);continue}
+    const pat=[g("patient"),g("prenom")].filter(Boolean).join(" ");
+    if(!pat&&!old){R.bad.push(`Ligne ${line} : patient manquant`);continue}
+    if(key)seen.add(key);
+    if(old&&mode==="skip"){R.skip++;continue}
+    if(pat)f.patient=pat;
+    if(g("prat"))f.prat=who(g("prat"),"prat");
+    if(g("proth"))f.proth=who(g("proth"),"proth");
+    for(const k of["Sup","Inf"]){
+      const t=g("type"+k),d=g("dents"+k);
+      if(t)f["type"+k]=/^(aucune?|non|neant)$/.test(nrm(t))||!nrm(t)?"":type(t);
+      if(d){const v=Number(d.replace(",","."));if(Number.isInteger(v)&&v>=0&&v<=16)f["dents"+k]=v;else R.notes.push(`Ligne ${line} : nombre de dents « ${d} » ignoré`)}}
+    const st=nrm(g("status"));
+    if(g("status")){const s=/^(recue?|nouveau)$/.test(st)?"Reçu":/^(en cours|essayage)$/.test(st)?"En cours":/^(terminee?|livree?|fini)$/.test(st)?"Terminé":null;
+      if(s)f.status=s;else R.notes.push(`Ligne ${line} : statut « ${g("status")} » inconnu${old?", inchangé":", mis à « Reçu »"}`)}
+    for(const k of["recu","prevu"])if(g(k)){const d=pDate(g(k));if(d)f[k]=d;else R.notes.push(`Ligne ${line} : date « ${g(k)} » illisible${old?", inchangée":", remplacée par une date par défaut"}`)}
+    const rf=nrm(g("refait"));if(rf)f.refait=/^(oui|o|x|1|vrai|true|yes|a refaire)$/.test(rf);
+    if(g("motif"))f.motif=g("motif");
+    if(old){const nj={...old,...f};if(!nj.typeSup)nj.dentsSup=0;if(!nj.typeInf)nj.dentsInf=0;
+      if(Object.keys(nj).some(k=>k!=="log"&&nj[k]!==old[k]))R.upd.push({old,nj});else R.same++}
+    else{const recu=f.recu||today(),nj={num,prat:"",proth:"",typeSup:"",typeInf:"",dentsSup:0,dentsInf:0,status:"Reçu",refait:false,motif:"",...f,recu,prevu:f.prevu||addDays(recu,7)};
+      if(!nj.typeSup)nj.dentsSup=0;if(!nj.typeInf)nj.dentsInf=0;R.add.push(nj)}}
+  return R}
+function applyPlan(R,mode){
+  S.team.push(...R.team);S.types.push(...R.types);
+  if(mode==="replace"){S.jobs=[];S.n=1}
+  R.upd.forEach(({old,nj})=>{const ch=diff(old,nj);Object.assign(old,nj);ch.length?ch.forEach(c=>logit(old,"Import Excel – "+c)):logit(old,"Import Excel – Dossier modifié")});
+  const top=()=>{const m=[...S.jobs,...R.add].reduce((a,j)=>{const x=/^PPA-(\d{1,9})$/i.exec(j.num||"");return x?Math.max(a,+x[1]):a},0);S.n=Math.max(S.n,m+1)};
+  top();const t=Date.now();
+  R.add.forEach((f,i)=>{const nj={id:"j"+t+"-"+i,...f,num:f.num||"PPA-"+String(S.n++).padStart(4,"0"),log:[]};logit(nj,"Dossier importé depuis Excel");S.jobs.push(nj)})}
+function importDlg(T,fname){
+  const d=$("dlg"),pl=(n,a,b)=>`<b>${n}</b> ${n>1?b:a}`;let mode="update",R;
+  const list=(t,a)=>a.length?`<details><summary>${t} (${a.length})</summary><ul class="log">${a.slice(0,200).map(x=>`<li>${esc(x)}</li>`).join("")}${a.length>200?"<li>…</li>":""}</ul></details>`:"";
+  const draw=()=>{R=plan(T,mode);const nt=R.add.filter(j=>!j.typeSup&&!j.typeInf).length,tot=R.add.length+R.upd.length;
+    d.innerHTML=`<h2 style="margin-top:0">Importer depuis Excel</h2><p>Fichier : <b>${esc(fname)}</b></p>
+     <div class="f"><label for="im">Que faire des dossiers actuels ?</label><select id="im">${opts([{id:"update",n:"Ajouter les nouveaux et mettre à jour ceux de même n°"},{id:"skip",n:"Ajouter seulement les nouveaux"},{id:"replace",n:"Remplacer toute la liste actuelle"}],mode)}</select></div>
+     <ul><li>${pl(R.add.length,"dossier à ajouter","dossiers à ajouter")}</li>${mode==="update"?`<li>${pl(R.upd.length,"dossier à mettre à jour","dossiers à mettre à jour")}, ${R.same} sans changement</li>`:""}${mode==="skip"?`<li>${pl(R.skip,"dossier déjà présent, non modifié","dossiers déjà présents, non modifiés")}</li>`:""}
+     ${mode==="replace"?`<li class="late">${S.jobs.length} dossier(s) actuel(s) seront supprimés</li>`:""}${R.bad.length?`<li class="late">${R.bad.length} ligne(s) non importée(s)</li>`:""}${nt?`<li>${nt} sans type de prothèse, à compléter ensuite</li>`:""}</ul>
+     ${list("Lignes non importées",R.bad)}${list("Valeurs à vérifier",R.notes)}${list("Personnes ajoutées à l’équipe",R.team.map(x=>x.n+(x.r==="prat"?" – praticien":" – prothésiste")))}${list("Types de prothèse ajoutés",R.types)}${list("Colonnes non reconnues, ignorées",T.un)}
+     <div class="bar" style="margin:16px 0 0;justify-content:flex-end"><button type="button" class="btn ghost" id="ic">Annuler</button><button type="button" class="btn" id="io"${tot?"":" disabled"}>Importer</button></div>`;
+    $("im").onchange=e=>{mode=e.target.value;draw()};$("ic").onclick=()=>d.close();
+    $("io").onclick=async()=>{const before=JSON.stringify(S);$("io").disabled=true;applyPlan(R,mode);await save();tab="jobs";flt={q:"",st:"",pr:"",pa:"",re:""};render();
+      d.innerHTML=`<h2 style="margin-top:0">Import terminé</h2><p>${R.add.length} ajouté(s), ${R.upd.length} mis à jour.</p><p class="note">Vérifiez la liste. Une fois cette fenêtre fermée, l’import ne pourra plus être annulé.</p><div class="bar" style="margin:16px 0 0;justify-content:flex-end"><button type="button" class="btn ghost" id="iu">Annuler l’import</button><button type="button" class="btn" id="ik">Garder</button></div>`;
+      $("ik").onclick=()=>d.close();$("iu").onclick=()=>{S=JSON.parse(before);save();d.close();render()}}};
+  draw();if(!d.open)d.showModal()}
+function importStart(msg){
+  const d=$("dlg");
+  d.innerHTML=`<h2 style="margin-top:0">Importer depuis Excel</h2>${msg?`<p class="late" role="alert">${esc(msg)}</p>`:""}
+   <p>Choisissez un fichier <b>.xlsx</b> ou <b>.csv</b>. Il doit contenir une ligne de titres de colonnes. Seule la colonne <b>Patient</b> est obligatoire.</p>
+   <p class="note">Colonnes reconnues : ${XCOLS.map(c=>c[0]).join(", ")}. Rien n’est modifié avant votre confirmation.</p>
+   <div class="bar" style="margin:16px 0 0;justify-content:flex-end"><button type="button" class="btn ghost" id="ic">Annuler</button><button type="button" class="btn ghost" id="it">Télécharger un modèle</button><button type="button" class="btn" id="ip">Choisir un fichier</button></div>`;
+  $("ic").onclick=()=>d.close();$("ip").onclick=()=>$("fXl").click();
+  $("it").onclick=()=>dl("modele-import-labo-ppa.xlsx",xlsx([{name:"Dossiers",title:"Modèle d’import – Laboratoire PPA",sub:"Remplissez une ligne par dossier à partir de la ligne 5. Seule la colonne Patient est obligatoire.",cols:XCOLS,rows:Array.from({length:30},()=>XCOLS.map(()=>["",ST_.txt]))}]));
+  if(!d.open)d.showModal()}
+async function importFile(f){
+  try{
+    const buf=await f.arrayBuffer(),h=new Uint8Array(buf.slice(0,4));
+    if(h[0]===0xD0&&h[1]===0xCF)return importStart("Ce fichier est un ancien format Excel (.xls) ou il est protégé par un mot de passe. Dans Excel, enregistrez-le en .xlsx sans mot de passe.");
+    const T=findTable(h[0]===0x50&&h[1]===0x4B?await readXlsx(buf):readCsv(buf));
+    if(!T)return importStart("Colonne « Patient » introuvable. Vérifiez les titres des colonnes ou utilisez le modèle.");
+    importDlg(T,f.name);
+  }catch(e){importStart("Ce fichier n’a pas pu être lu. Rien n’a été modifié.")}}
+$("bImp").onclick=()=>importStart();
+$("fXl").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importFile(f)};
+start();
+</script>
+</body>
+</html>

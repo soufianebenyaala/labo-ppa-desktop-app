@@ -1,0 +1,20 @@
+# Code generation settings (Drift). See docs/ARCHITECTURE_DECISIONS.md ADR-005.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # ISO 8601 text instead of Unix integers.
+          store_date_time_values_as_text: true
+          # Repositories use typed queries; the generated manager API is unused.
+          generate_manager: false
+          sql:
+            dialect: sqlite
+            options:
+              version: "3.45"
+          # Schema snapshots and generated migration tests (DB-04):
+          # `dart run drift_dev make-migrations` after every schema change.
+          databases:
+            app_database: lib/core/database/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/
