@@ -17,7 +17,7 @@ All entries below were **Accepted** on 2026-12-16 when the plan was approved.
 
 ## ADR-003 — SQLite through Drift, SQLite bundled by `package:sqlite3` 3.x
 - **Context**: verified on pub.dev (Dec 2026): `drift` 2.36, `drift_flutter` 0.3.1, `sqlite3` 3.9 bundles SQLite through Dart build hooks; `sqlite3_flutter_libs` is end-of-life (0.6.0+eol, "update to version 3.x of package:sqlite3 instead").
-- **Decision**: use `drift`, `drift_flutter`, `sqlite3` 3.x; do **not** add `sqlite3_flutter_libs`. Run the database in a background isolate.
+- **Decision**: use `drift` and `sqlite3` 3.x (`drift_flutter` dropped, see ADR-025); do **not** add `sqlite3_flutter_libs`. Run the database in a background isolate.
 - **Consequences**: no external `sqlite3.dll` management. To verify in SET-02: whether the build hook downloads a prebuilt SQLite at **build** time (affects offline builds only, not runtime).
 
 ## ADR-004 — UUID text primary keys, legacy ids kept separately
@@ -109,3 +109,8 @@ All entries below were **Accepted** on 2026-12-16 when the plan was approved.
 ## ADR-024 — Case-insensitive unique dossier numbers
 - **Decision**: `jobs.dossier_number` is `UNIQUE COLLATE NOCASE`, so "PPA-0001" and "ppa-0001" cannot coexist (the prototype's import also matched numbers case-insensitively).
 - **Consequences**: legacy data differing only by case is renumbered during import (BAK-07).
+
+## ADR-025 — No `drift_flutter`: open with `NativeDatabase.createInBackground`
+- **Context**: ADR-003 planned `drift_flutter`. On Windows it only wraps `NativeDatabase.createInBackground` plus `path_provider`, which the app already uses through `AppPaths`.
+- **Decision**: open the file with `NativeDatabase.createInBackground` (background isolate) and a per-connection setup: `journal_mode = WAL`, `foreign_keys = ON`, `busy_timeout = 5000`, keeping SQLite's default `synchronous = FULL` for durability. The connection is verified at startup (`SELECT 1`); on failure a French error screen is shown and the file is left untouched. The database must not live inside the installation folder or the system temp folder.
+- **Consequences**: one dependency fewer. Supersedes the `drift_flutter` part of ADR-003.

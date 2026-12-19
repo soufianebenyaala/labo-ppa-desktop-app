@@ -21,9 +21,9 @@ part 'app_database.g.dart';
 
 /// Local SQLite database of Labo PPA (schema in docs/ARCHITECTURE.md §3).
 ///
-/// DB-01 defines the schema. Opening the file in the application-data
-/// folder, WAL mode and the background isolate are added in DB-02; seed
-/// data and history triggers in DB-03; step-by-step migrations in DB-04.
+/// Opened by `openAppDatabase()` (database_connection.dart) on a background
+/// isolate. Seed data and history triggers come in DB-03, step-by-step
+/// migrations in DB-04.
 @DriftDatabase(
   tables: [TeamMembers, ProsthesisTypes, Jobs, JobHistory, AppSettings],
 )

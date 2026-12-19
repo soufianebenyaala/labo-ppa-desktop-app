@@ -289,7 +289,7 @@ Never inside the installation directory, a temp folder or the project directory.
 
 - `schemaVersion` starts at 1. Every change increments it and adds a step in `MigrationStrategy.onUpgrade` using Drift's `stepByStep` API generated from exported schema snapshots (`drift_dev make-migrations`).
 - Schema snapshots (`drift_schemas/`) are committed; generated migration tests verify every `vN → vN+1` path and data preservation.
-- `beforeOpen`: `PRAGMA foreign_keys = ON`, `PRAGMA journal_mode = WAL`, integrity check on first open after an upgrade.
+- Per-connection setup (`configureSqliteConnection`): `journal_mode = WAL`, `foreign_keys = ON`, `busy_timeout = 5000`; `beforeOpen` also enables foreign keys (in-memory test databases). Integrity check on first open after an upgrade (DB-04).
 - Before running any upgrade, the database file is copied to `labo_ppa.before-v<N>.sqlite` so a failed migration is recoverable.
 - Downgrades (newer DB opened by older app) are refused with a clear message rather than attempted.
 - Backup JSON has its own `formatVersion`; restore code keeps readers for every past version, plus the prototype's legacy format.

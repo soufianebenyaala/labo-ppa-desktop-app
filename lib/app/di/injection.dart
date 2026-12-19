@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import '../../core/database/app_database.dart';
 import '../../core/utils/app_paths.dart';
 import '../../core/utils/clock.dart';
 
@@ -15,13 +16,16 @@ final GetIt sl = GetIt.instance;
 Future<void> configureDependencies({
   required AppPaths paths,
   required Logger logger,
+  required AppDatabase database,
   Clock clock = const SystemClock(),
 }) async {
   sl
     ..registerSingleton<AppPaths>(paths)
     ..registerSingleton<Logger>(logger)
-    ..registerSingleton<Clock>(clock);
+    ..registerSingleton<Clock>(clock)
+    ..registerSingleton<AppDatabase>(database, dispose: (db) => db.close());
 }
 
-/// Removes every registration (used between tests).
+/// Removes every registration and closes the database (used at exit and
+/// between tests).
 Future<void> resetDependencies() => sl.reset();

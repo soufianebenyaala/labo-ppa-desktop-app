@@ -1,6 +1,6 @@
 # Labo PPA — Development Progress
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-19_
 
 ## Current phase
 
@@ -18,6 +18,7 @@ _Last updated: 2026-12-16_
 - [x] SET-01 — Flutter Windows project; `flutter build windows --release` passes in CI
 - [x] SET-09 — Windows CI (generated-code check, format, analyze, test, release build)
 - [x] DB-01 — Drift schema v1: 5 tables, CHECK/UNIQUE/FK constraints, 12 indexes, enum and date converters, `LocalDate`, minimal `AppDatabase`
+- [x] DB-02 — Database opened at startup from `%APPDATA%\\Labo PPA\\Labo PPA\\labo_ppa.sqlite` on a background isolate (WAL, foreign keys, busy timeout); unsafe folders refused; French startup error screen that never touches the file; registered in GetIt, closed on exit
 
 ### IN PROGRESS
 - [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
@@ -26,7 +27,6 @@ _Last updated: 2026-12-16_
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] DB-02 — Database opening and location
 - [ ] DB-03 — Seed data and history protection triggers
 - [ ] DB-04 — Migration infrastructure
 - [ ] DB-05 — Single-instance lock
@@ -37,11 +37,11 @@ The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**DB-02 — Database opening and location**: open `labo_ppa.sqlite` in the application-data folder through `drift_flutter` (background isolate), WAL mode, register `AppDatabase` in GetIt.
+**DB-03 — Seed data and history protection triggers**: insert the six initial prosthesis types and the dossier counter on database creation; SQLite triggers that reject UPDATE/DELETE on `job_history`. Waiting for your review of DB-02 before starting.
 
 ## Notes
 
-- The Windows app-data folder will be `%APPDATA%\Labo PPA\Labo PPA` (from `CompanyName`/`ProductName` in `windows/runner/Runner.rc`). Change these before the first real install if you prefer another company name; changing them later moves the data folder.
+- **Open item — data folder name:** the database is at `%APPDATA%\Labo PPA\Labo PPA\labo_ppa.sqlite` (from `CompanyName`/`ProductName` in `windows/runner/Runner.rc`). Not yet confirmed by you; change it before the first real install if needed, because changing it later moves the data folder.
 
 ## Resolved questions (defaults approved 2026-12-16)
 
@@ -63,6 +63,12 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 | Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
 ## Checks performed
+
+DB-02 (2026-12-19):
+- `dart format lib test`: clean.
+- `flutter analyze`: no issues.
+- `flutter test`: 68 tests passed (9 new), including the earlier navigation tests.
+- Not executed here: launching the real app on Windows (the container is Linux). CI builds the Windows release; a manual start on your PC will confirm the file appears in `%APPDATA%`.
 
 DB-01 (2026-12-16):
 - `dart run build_runner build`: generated `app_database.g.dart`, no warnings.

@@ -87,12 +87,13 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Testing**: constraint tests (duplicate number, teeth > 16, invalid status, FK violation) on an in-memory DB.
 - **Result**: done 2026-12-16. 33 new tests (`test/core/database/schema_test.dart`, `converters_test.dart`, `test/core/utils/local_date_test.dart`). `LocalDate` (part of DB-07) was delivered here because the converters need it.
 
-### DB-02 — Database opening and location · P0 · MVP
-- **Description**: `AppDatabase` with `schemaVersion = 1`; file `labo_ppa.sqlite` under `getApplicationSupportDirectory()`; `beforeOpen` PRAGMAs (`foreign_keys=ON`, `journal_mode=WAL`); background isolate via `drift_flutter`/`NativeDatabase.createInBackground`.
+### DB-02 — Database opening and location · P0 · MVP · ✅ DONE
+- **Description**: `AppDatabase` with `schemaVersion = 1`; file `labo_ppa.sqlite` under `getApplicationSupportDirectory()`; per-connection PRAGMAs (`journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`); background isolate via `NativeDatabase.createInBackground` (ADR-025, no `drift_flutter`); startup verification with a French error screen on failure; registered in GetIt and closed on exit.
 - **Dependencies**: DB-01.
-- **Files**: `lib/core/database/app_database.dart`, `lib/core/database/database_location.dart`.
+- **Files**: `lib/core/database/database_location.dart`, `lib/core/database/database_connection.dart`, `lib/core/database/app_database.dart`, `lib/app/startup_error_app.dart`, `lib/app/bootstrap.dart`, `lib/app/di/injection.dart`.
 - **Acceptance**: DB created in the app-data folder, never in install/temp/project folders; FK enforcement verified.
 - **Testing**: test with a temp directory override: open, write, close, reopen, read.
+- **Result**: done 2026-12-19. 9 new tests (`database_location_test.dart`, `database_connection_test.dart`, `startup_error_app_test.dart`, updated `injection_test.dart`). Limitation: the real start on Windows (file in `%APPDATA%`) is only covered by the CI build, not by an automated launch.
 
 ### DB-03 — Seed data and history protection triggers · P0 · MVP
 - **Description**: in `onCreate`, insert the six initial prosthesis types (sort order as prototype) and `next_dossier_sequence = 1`; create triggers rejecting UPDATE and DELETE on `job_history`. No demo dossiers or people.
