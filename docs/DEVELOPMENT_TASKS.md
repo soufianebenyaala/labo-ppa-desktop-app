@@ -334,56 +334,58 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## Import / export
 
-### IMP-01 — CSV reader · P1
+### IMP-01 — CSV reader · P1 · ✅ DONE
 - **Description**: port prototype `readCsv`: UTF-8 with Windows-1252 fallback (explicit 0x80–0x9F mapping), BOM removal, separator detection `;`/tab/`,`, quoted fields.
 - **Dependencies**: SET-03.
 - **Files**: `f/import_export/data/readers/csv_reader.dart`.
 - **Acceptance**: same rows as prototype for fixtures.
 - **Testing**: fixtures in both encodings and three separators.
 
-### IMP-02 — XLSX reader · P1
+### IMP-02 — XLSX reader · P1 · ✅ DONE
 - **Description**: read all sheets with `excel`; convert date cells to `YYYY-MM-DD`, booleans to Oui/Non; reject `.xls`/encrypted files (OLE header) with the prototype message.
 - **Dependencies**: SET-02 (add `excel`).
 - **Files**: `f/import_export/data/readers/xlsx_reader.dart`.
+- **As built**: the `excel` package does not handle the 1904 date system, so `date1904` is read from `xl/workbook.xml` (package `archive`) and dates are shifted by 1 462 days.
 - **Acceptance**: reads the prototype's own export and template.
 - **Testing**: fixtures incl. 1904 date system and date-formatted numbers.
 
-### IMP-03 — Header detection and import plan · P1
+### IMP-03 — Header detection and import plan · P1 · ✅ DONE
 - **Description**: port `findTable` and `plan` (aliases, three modes, duplicate numbers in file, missing patient, people/type creation, teeth/status/date/rework parsing, warnings).
 - **Dependencies**: IMP-01, IMP-02, JOB-01, DB-07.
 - **Files**: `f/import_export/domain/**`.
 - **Acceptance**: plan identical to prototype for shared fixtures; pure domain code.
 - **Testing**: extensive table-driven unit tests.
 
-### IMP-04 — Apply import safely · P1
+### IMP-04 — Apply import safely · P1 · ✅ DONE
 - **Description**: automatic safety backup (BAK-02) then one transaction: create people/types, insert/update dossiers with history ("Dossier importé depuis Excel", "Import Excel – …"), numbers for rows without one. Any error → full rollback. "Annuler l'import" restores the safety copy (replace restore).
 - **Dependencies**: IMP-03, BAK-05, JOB-03.
 - **Files**: `f/import_export/data/import_repository_impl.dart`, use cases.
+- **As built**: safety backup `labo-ppa-avant-import-<date>.json` in the backup folder, then `ImportStore` writes everything in one transaction. "Annuler l'import" restores that file (replace restore, ADR-028). Replace mode archives absent dossiers instead of deleting them (ADR-031).
 - **Acceptance**: invalid import never partially applied; undo returns exact prior state.
 - **Testing**: repository tests with forced failure mid-import.
 
-### IMP-05 — Import wizard UI and template · P1
+### IMP-05 — Import wizard UI and template · P1 · ✅ DONE
 - **Description**: steps: choose file → preview (counts, expandable lists, mode selector) → confirm → result with undo; "Télécharger un modèle" XLSX.
 - **Dependencies**: IMP-04.
 - **Files**: `f/import_export/presentation/**`.
 - **Acceptance**: nothing modified before confirmation.
 - **Testing**: `ImportBloc` tests.
 
-### EXP-01 — Excel export · P1
+### EXP-01 — Excel export · P1 · ✅ DONE
 - **Description**: sheets *Dossiers* (13 prototype columns, practitioner column dropped for single-practitioner scope) and *Historique* (all-practitioner scope), title + summary subtitle, header styling, status colours, dd/mm/yyyy dates; file name as prototype; save via `file_picker`.
 - **Dependencies**: JOB-03, HIST-01.
 - **Files**: `f/import_export/data/excel_exporter.dart`, use case.
 - **Acceptance**: re-importable by IMP-02/03 without losing data.
 - **Testing**: export → import round trip test.
 
-### EXP-02 — PDF report · P2
+### EXP-02 — PDF report · P2 · ✅ DONE
 - **Description**: A4 landscape table matching the prototype print view, bundled font for accents, repeated header row, page numbers.
 - **Dependencies**: JOB-03, SET-05 (add `pdf`).
 - **Files**: `f/import_export/data/pdf_report_builder.dart`.
 - **Acceptance**: generated offline; accents correct.
 - **Testing**: unit test that the PDF builds and contains expected text.
 
-### EXP-03 — Export dialog and printing · P2
+### EXP-03 — Export dialog and printing · P2 · ⏸ BLOCKED (code and tests done; manual print check on a Windows printer needed)
 - **Description**: dialog with scope (all / one practitioner), buttons Excel, PDF, Imprimer (`printing` package).
 - **Dependencies**: EXP-01, EXP-02.
 - **Files**: `f/import_export/presentation/**`.

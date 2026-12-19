@@ -17,7 +17,13 @@ import '../widgets/job_table.dart';
 
 /// "Dossiers" page.
 class JobsPage extends StatelessWidget {
-  const JobsPage({super.key});
+  const JobsPage({this.onImport, this.onExport, super.key});
+
+  /// Opens "Importer depuis Excel".
+  final VoidCallback? onImport;
+
+  /// Opens "Exporter / imprimer".
+  final VoidCallback? onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +44,18 @@ class JobsPage extends StatelessWidget {
                     'Cliquez sur un dossier pour changer son statut, le '
                     'réaffecter, le marquer à refaire et voir son historique.',
                 actions: [
+                  if (onImport != null)
+                    OutlinedButton.icon(
+                      onPressed: onImport,
+                      icon: const Icon(Icons.upload_file),
+                      label: const Text('Importer…'),
+                    ),
+                  if (onExport != null)
+                    OutlinedButton.icon(
+                      onPressed: onExport,
+                      icon: const Icon(Icons.ios_share),
+                      label: const Text('Exporter / imprimer…'),
+                    ),
                   FilledButton.icon(
                     onPressed: newJob,
                     icon: const Icon(Icons.add),

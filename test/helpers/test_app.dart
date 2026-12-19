@@ -42,6 +42,7 @@ Future<AppDatabase> pumpFullApp(
     ids: SequentialIdGenerator('id'),
     fileDialogs: fileDialogs ?? FakeFileDialogs(),
     folderOpener: folderOpener ?? FakeFolderOpener(),
+    printer: FakeDocumentPrinter(),
   );
   addTearDown(() async {
     // Unmount first so stream subscriptions are cancelled, then let drift's

@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
 import '../../core/database/app_database.dart';
+import '../../core/files/document_printer.dart';
 import '../../core/files/file_dialogs.dart';
 import '../../core/files/folder_opener.dart';
 import '../../core/utils/app_paths.dart';
@@ -10,6 +11,7 @@ import '../../core/utils/id_generator.dart';
 import '../../features/backup/backup_injection.dart';
 import '../../features/dashboard/dashboard_injection.dart';
 import '../../features/history/history_injection.dart';
+import '../../features/import_export/import_export_injection.dart';
 import '../../features/jobs/jobs_injection.dart';
 import '../../features/prosthesis_types/prosthesis_types_injection.dart';
 import '../../features/settings/settings_injection.dart';
@@ -32,6 +34,7 @@ Future<void> configureDependencies({
   IdGenerator ids = const UuidIdGenerator(),
   FileDialogs fileDialogs = const NativeFileDialogs(),
   FolderOpener folderOpener = const SystemFolderOpener(),
+  DocumentPrinter printer = const SystemDocumentPrinter(),
 }) async {
   sl
     ..registerSingleton<AppPaths>(paths)
@@ -40,6 +43,7 @@ Future<void> configureDependencies({
     ..registerSingleton<IdGenerator>(ids)
     ..registerSingleton<FileDialogs>(fileDialogs)
     ..registerSingleton<FolderOpener>(folderOpener)
+    ..registerSingleton<DocumentPrinter>(printer)
     ..registerSingleton<AppDatabase>(database, dispose: (db) => db.close());
   registerSettingsFeature(sl);
   registerTeamFeature(sl);
@@ -49,6 +53,7 @@ Future<void> configureDependencies({
   registerDashboardFeature(sl);
   registerBackupFeature(sl);
   registerStatisticsFeature(sl);
+  registerImportExportFeature(sl);
 }
 
 /// Removes every registration and closes the database (used at exit and

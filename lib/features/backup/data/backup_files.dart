@@ -28,6 +28,11 @@ abstract final class BackupFiles {
   static String safetyName({required bool merge, required DateTime local}) =>
       'labo-ppa-avant-${merge ? 'ajout' : 'restauration'}-${_stamp(local)}.json';
 
+  /// `labo-ppa-avant-import-2027-01-05-1702.json`, written before an Excel
+  /// import ("Annuler l'import" restores it).
+  static String importSafetyName(DateTime local) =>
+      'labo-ppa-avant-import-${_stamp(local)}.json';
+
   /// Writes through a temporary file then renames it, so a crash never
   /// leaves a half-written backup under the final name.
   static Future<File> writeAtomically(String path, String content) async {

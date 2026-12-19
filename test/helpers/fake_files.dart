@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:labo_ppa/core/errors/result.dart';
+import 'package:labo_ppa/core/files/document_printer.dart';
 import 'package:labo_ppa/core/files/file_dialogs.dart';
 import 'package:labo_ppa/core/files/folder_opener.dart';
 
@@ -48,5 +49,19 @@ final class FakeFolderOpener implements FolderOpener {
   Future<Result<void>> open(String path) async {
     opened.add(path);
     return const Result.success(null);
+  }
+}
+
+/// [DocumentPrinter] that records printed documents.
+final class FakeDocumentPrinter implements DocumentPrinter {
+  final List<String> printed = [];
+  bool accept = true;
+
+  @override
+  Future<Result<bool>> printPdf(Uint8List bytes, {required String name}) async {
+    if (accept) {
+      printed.add(name);
+    }
+    return Result.success(accept);
   }
 }

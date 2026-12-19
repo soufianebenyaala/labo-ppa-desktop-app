@@ -8,6 +8,9 @@ abstract final class JobRoutes {
   static final String list = AppDestination.jobs.path;
   static final String create = '$list/new';
 
+  /// "Importer depuis Excel".
+  static final String import = '$list/import';
+
   static String details(String id) => '$list/$id';
   static String edit(String id) => '$list/$id/edit';
 

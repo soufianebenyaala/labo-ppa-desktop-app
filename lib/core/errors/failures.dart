@@ -102,9 +102,31 @@ final class FileAccessFailure extends Failure {
   List<Object?> get props => [details, path];
 }
 
+/// Why an Excel/CSV file cannot be imported.
+enum ImportProblem {
+  /// Old `.xls` or password-protected file (OLE header).
+  oldOrProtected,
+
+  /// No row with a "Patient" column among the first rows.
+  noPatientColumn,
+
+  /// Anything else (corrupt zip, not a spreadsheet…).
+  unreadable,
+}
+
 /// An Excel/CSV file that cannot be imported.
 final class ImportFormatFailure extends Failure {
-  const ImportFormatFailure(super.details, {super.cause, super.stackTrace});
+  const ImportFormatFailure(
+    super.details, {
+    this.problem = ImportProblem.unreadable,
+    super.cause,
+    super.stackTrace,
+  });
+
+  final ImportProblem problem;
+
+  @override
+  List<Object?> get props => [details, problem];
 }
 
 /// A backup file that is not a valid Labo PPA backup.

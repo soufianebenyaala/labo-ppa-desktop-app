@@ -19,8 +19,17 @@ String failureMessage(Failure failure) => switch (failure) {
     path == null
         ? 'Impossible de lire ou d’écrire le fichier.'
         : 'Impossible de lire ou d’écrire le fichier « $path ».',
-  ImportFormatFailure() =>
-    'Ce fichier n’a pas pu être lu. Rien n’a été modifié.',
+  ImportFormatFailure(:final problem) => switch (problem) {
+    ImportProblem.oldOrProtected =>
+      'Ce fichier est un ancien format Excel (.xls) ou il est protégé par '
+          'un mot de passe. Dans Excel, enregistrez-le en .xlsx sans mot de '
+          'passe.',
+    ImportProblem.noPatientColumn =>
+      'Colonne « Patient » introuvable. Vérifiez les titres des colonnes ou '
+          'utilisez le modèle.',
+    ImportProblem.unreadable =>
+      'Ce fichier n’a pas pu être lu. Rien n’a été modifié.',
+  },
   BackupFormatFailure(:final reason) =>
     reason == null
         ? 'Ce fichier n’est pas une sauvegarde valide de Labo PPA. Rien n’a '

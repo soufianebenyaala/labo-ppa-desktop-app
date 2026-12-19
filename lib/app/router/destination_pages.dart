@@ -11,6 +11,10 @@ import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/history/presentation/cubit/history_cubit.dart';
 import '../../features/history/presentation/pages/history_page.dart';
+import '../../features/import_export/presentation/cubit/export_cubit.dart';
+import '../../features/import_export/presentation/cubit/import_cubit.dart';
+import '../../features/import_export/presentation/pages/import_page.dart';
+import '../../features/import_export/presentation/widgets/export_dialog.dart';
 import '../../features/jobs/presentation/cubit/job_details_cubit.dart';
 import '../../features/jobs/presentation/cubit/job_form_cubit.dart';
 import '../../features/jobs/presentation/cubit/job_list_cubit.dart';
@@ -38,13 +42,19 @@ Widget buildDestinationPage(AppDestination destination, GoRouterState state) {
       create: (_) => sl<DashboardCubit>()..start(),
       child: const DashboardPage(),
     ),
-    AppDestination.jobs => BlocProvider(
-      // A new key per query string recreates the Cubit with its filter.
-      key: ValueKey(state.uri.query),
-      create: (_) => sl<JobListCubit>(
-        param1: JobRoutes.filterFrom(state.uri.queryParameters),
-      )..start(),
-      child: const JobsPage(),
+    AppDestination.jobs => Builder(
+      builder: (context) => BlocProvider(
+        // A new key per query string recreates the Cubit with its filter.
+        key: ValueKey(state.uri.query),
+        create: (_) => sl<JobListCubit>(
+          param1: JobRoutes.filterFrom(state.uri.queryParameters),
+        )..start(),
+        child: JobsPage(
+          onImport: () => context.go(JobRoutes.import),
+          onExport: () =>
+              showExportDialog(context, create: sl.call<ExportCubit>),
+        ),
+      ),
     ),
     AppDestination.team => Builder(
       builder: (context) => BlocProvider(
@@ -110,6 +120,16 @@ List<RouteBase> buildSubRoutes(AppDestination destination) {
   Future<bool> mayLeave(BuildContext context, GoRouterState state) =>
       sl<FormExitGuard>().mayLeave();
   return [
+    GoRoute(
+      path: 'import',
+      pageBuilder: (context, state) => page(
+        state,
+        BlocProvider(
+          create: (_) => sl<ImportCubit>(),
+          child: ImportPage(onBack: () => context.go(JobRoutes.list)),
+        ),
+      ),
+    ),
     GoRoute(
       path: 'new',
       pageBuilder: (context, state) => page(state, form(null)),
