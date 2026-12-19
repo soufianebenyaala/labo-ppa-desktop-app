@@ -71,6 +71,9 @@ final class LocalDate implements Comparable<LocalDate> {
   /// Midnight UTC of this date, for calculations only.
   DateTime toUtcDateTime() => DateTime.utc(year, month, day);
 
+  /// Start of this day in the computer's local time zone.
+  DateTime toLocalMidnight() => DateTime(year, month, day);
+
   /// `YYYY-MM-DD`.
   String toIsoString() =>
       '${year.toString().padLeft(4, '0')}-'

@@ -30,6 +30,8 @@ _Last updated: 2026-12-19_
 - [x] SET-08 — Paramètres page (operator, default delivery delay, backup folder with chooser and reset, retention, last backup, database file/size/schema/dossier count with "Ouvrir le dossier", version, offline note); "Connecté en tant que" selector in the sidebar footer (Chef de laboratoire + active members, Q4); operator kept after restart
 - [x] JOB-01 — Dossier entities (`Job`, `JobDraft`, `ArchProsthesis`, `JobFilter`, `JobListItem`), `OverdueRule`, `DossierNumberPolicy`, `ProsthesisDescription`
 - [x] JOB-02 — `JobChangeDetector`: prototype French history messages plus number, patient, reception date and rework reason changes
+- [x] JOB-03 — Dossier repository: list with joined names and AND-combined filters (accent-insensitive number/patient search, status, members, rework, overdue, archive), create/update/archive in one transaction with their history rows, number counter kept at highest used + 1, UNIQUE violation → `DuplicateDossierNumberFailure`
+- [x] HIST-01 — History repository (per-dossier stream, paginated global query with date/event/number/operator filters); insert-only `HistoryWriter` used inside job transactions
 ### IN PROGRESS
 - [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
 
@@ -37,13 +39,13 @@ _Last updated: 2026-12-19_
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] JOB-03 … JOB-08, HIST-01 … HIST-03, TEAM-04
+- [ ] JOB-04 … JOB-08, HIST-02, HIST-03, TEAM-04
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**JOB-03 — Dossier data layer** (with HIST-01).
+**JOB-04 — Create and update use cases**.
 
 ## Notes
 
@@ -69,6 +71,9 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 | Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
 ## Checks performed
+
+JOB-03, HIST-01 (2026-12-19):
+- `flutter analyze`: no issues. `flutter test`: all passed, including rollback when the history insert fails, case-insensitive duplicate refusal, numbering after manual numbers and renumbering, combined filters, archive/unarchive and paginated history.
 
 JOB-01, JOB-02 (2026-12-19):
 - `flutter analyze`: no issues. `flutter test test/features/jobs`: 21 tests passed (numbering with gaps, manual numbers and `PPA-10000`; overdue today/completed/archived; descriptions; one table-driven case per tracked field).

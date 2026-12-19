@@ -205,7 +205,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: one entry per changed field, with event type, old/new values and message.
 - **Testing**: table-driven unit tests per field.
 
-### JOB-03 — Dossier data layer · P0 · MVP
+### JOB-03 — Dossier data layer · P0 · MVP · ✅ DONE
 - **Description**: DAO + repository: `watchJobs(filter)` (joins names, excludes archived unless requested), create/update/archive **in one transaction with their history rows**, number allocation inside the transaction (counter advanced only when the generated number is used), UNIQUE violation → `DuplicateDossierNumberFailure`.
 - **Dependencies**: JOB-01, DB-03, TEAM-02, TYPE-01.
 - **Files**: `f/jobs/data/**`.
@@ -258,7 +258,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 
 ## History
 
-### HIST-01 — History repository · P0 · MVP
+### HIST-01 — History repository · P0 · MVP · ✅ DONE
 - **Description**: insert-only writes (used by JOB-03 inside its transactions), `watchForJob`, `watchGlobal(filter: date range, event type, dossier number, actor)`.
 - **Dependencies**: DB-03.
 - **Files**: `f/history/domain/**`, `f/history/data/**`.
