@@ -35,6 +35,34 @@ final class JobDraft extends Equatable {
   /// Optional (Q3).
   final String? reworkReason;
 
+  JobDraft copyWith({
+    String? dossierNumber,
+    String? patientReference,
+    String? Function()? practitionerId,
+    String? Function()? prosthetistId,
+    ArchProsthesis? upper,
+    ArchProsthesis? lower,
+    JobStatus? status,
+    LocalDate? receivedDate,
+    LocalDate? expectedDeliveryDate,
+    bool? needsRework,
+    String? Function()? reworkReason,
+  }) => JobDraft(
+    dossierNumber: dossierNumber ?? this.dossierNumber,
+    patientReference: patientReference ?? this.patientReference,
+    practitionerId: practitionerId == null
+        ? this.practitionerId
+        : practitionerId(),
+    prosthetistId: prosthetistId == null ? this.prosthetistId : prosthetistId(),
+    upper: upper ?? this.upper,
+    lower: lower ?? this.lower,
+    status: status ?? this.status,
+    receivedDate: receivedDate ?? this.receivedDate,
+    expectedDeliveryDate: expectedDeliveryDate ?? this.expectedDeliveryDate,
+    needsRework: needsRework ?? this.needsRework,
+    reworkReason: reworkReason == null ? this.reworkReason : reworkReason(),
+  );
+
   /// Trimmed copy with the arch rules applied and blank texts as `null`.
   JobDraft normalized() {
     final reason = reworkReason?.trim();

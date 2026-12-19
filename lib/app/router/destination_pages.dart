@@ -1,7 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/coming_soon_page.dart';
+import '../../core/widgets/form_exit_guard.dart';
+import '../../features/history/presentation/cubit/history_cubit.dart';
+import '../../features/history/presentation/pages/history_page.dart';
+import '../../features/jobs/domain/entities/job_filter.dart';
+import '../../features/jobs/presentation/cubit/job_details_cubit.dart';
+import '../../features/jobs/presentation/cubit/job_form_cubit.dart';
+import '../../features/jobs/presentation/cubit/job_list_cubit.dart';
+import '../../features/jobs/presentation/job_routes.dart';
+import '../../features/jobs/presentation/pages/job_details_page.dart';
+import '../../features/jobs/presentation/pages/job_form_page.dart';
+import '../../features/jobs/presentation/pages/jobs_page.dart';
 import '../../features/prosthesis_types/presentation/cubit/prosthesis_types_cubit.dart';
 import '../../features/prosthesis_types/presentation/pages/prosthesis_types_page.dart';
 import '../../features/settings/presentation/cubit/operator_cubit.dart';
@@ -14,15 +26,36 @@ import '../di/injection.dart';
 import 'app_destination.dart';
 
 /// Builds the page shown for [destination], with its Cubit from GetIt.
-Widget buildDestinationPage(AppDestination destination) {
+Widget buildDestinationPage(AppDestination destination, GoRouterState state) {
   return switch (destination) {
-    AppDestination.team => BlocProvider(
-      create: (_) => sl<TeamCubit>()..start(),
-      child: const TeamPage(),
+    AppDestination.jobs => BlocProvider(
+      // A new key per query string recreates the Cubit with its filter.
+      key: ValueKey(state.uri.query),
+      create: (_) => sl<JobListCubit>(
+        param1: JobFilter(
+          memberId: state.uri.queryParameters['member'],
+          archive: state.uri.queryParameters['member'] == null
+              ? ArchiveFilter.active
+              : ArchiveFilter.all,
+        ),
+      )..start(),
+      child: const JobsPage(),
+    ),
+    AppDestination.team => Builder(
+      builder: (context) => BlocProvider(
+        create: (_) => sl<TeamCubit>()..start(),
+        child: TeamPage(
+          onShowJobs: (member) => context.go(JobRoutes.forMember(member.id)),
+        ),
+      ),
     ),
     AppDestination.prosthesisTypes => BlocProvider(
       create: (_) => sl<ProsthesisTypesCubit>()..start(),
       child: const ProsthesisTypesPage(),
+    ),
+    AppDestination.history => BlocProvider(
+      create: (_) => sl<HistoryCubit>()..start(),
+      child: const HistoryPage(),
     ),
     AppDestination.settings => BlocProvider(
       create: (_) => sl<SettingsCubit>()..start(),
@@ -33,6 +66,47 @@ Widget buildDestinationPage(AppDestination destination) {
       plannedContent: destination.plannedContent,
     ),
   };
+}
+
+/// Child routes of a destination (dossier form and details).
+List<RouteBase> buildSubRoutes(AppDestination destination) {
+  if (destination != AppDestination.jobs) {
+    return const [];
+  }
+  Page<void> page(GoRouterState state, Widget child) =>
+      NoTransitionPage<void>(key: state.pageKey, child: child);
+  Widget form(String? jobId) => BlocProvider(
+    create: (_) => sl<JobFormCubit>(param1: jobId)..load(),
+    child: JobFormPage(exitGuard: sl<FormExitGuard>()),
+  );
+  Future<bool> mayLeave(BuildContext context, GoRouterState state) =>
+      sl<FormExitGuard>().mayLeave();
+  return [
+    GoRoute(
+      path: 'new',
+      pageBuilder: (context, state) => page(state, form(null)),
+      onExit: mayLeave,
+    ),
+    GoRoute(
+      path: ':id',
+      pageBuilder: (context, state) => page(
+        state,
+        BlocProvider(
+          create: (_) =>
+              sl<JobDetailsCubit>(param1: state.pathParameters['id'])..start(),
+          child: const JobDetailsPage(),
+        ),
+      ),
+      routes: [
+        GoRoute(
+          path: 'edit',
+          pageBuilder: (context, state) =>
+              page(state, form(state.pathParameters['id'])),
+          onExit: mayLeave,
+        ),
+      ],
+    ),
+  ];
 }
 
 /// Wraps the shell with app-wide Cubits (the operator, shown in the sidebar

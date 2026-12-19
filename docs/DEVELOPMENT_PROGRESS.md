@@ -4,7 +4,7 @@ _Last updated: 2026-12-19_
 
 ## Current phase
 
-**Phase 3 — Dossiers.** Phases 0, 1 and 2 are complete. Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them.
+**Phase 4 — Dashboard.** Phases 0 to 3 are complete. Since 2026-12-19 you asked me to complete all remaining tasks without waiting for approval between them.
 
 ## Task board
 
@@ -33,6 +33,13 @@ _Last updated: 2026-12-19_
 - [x] JOB-03 — Dossier repository: list with joined names and AND-combined filters (accent-insensitive number/patient search, status, members, rework, overdue, archive), create/update/archive in one transaction with their history rows, number counter kept at highest used + 1, UNIQUE violation → `DuplicateDossierNumberFailure`
 - [x] HIST-01 — History repository (per-dossier stream, paginated global query with date/event/number/operator filters); insert-only `HistoryWriter` used inside job transactions
 - [x] JOB-04 — `CreateJob`, `UpdateJob`, `GetNextDossierNumber`, `SetJobArchived`: prototype validations plus unique number, active members for new assignments (existing inactive assignment kept), optional rework reason, history with the current operator
+- [x] JOB-05 — Dossier form page (prototype pre-fill and configured delay, inline French errors, Ctrl+S / Échap, unsaved-changes guard also when leaving through the sidebar, inactive members kept only on their own dossiers, historical type labels kept)
+- [x] JOB-06 — Dossiers page: separate accent-insensitive number and patient searches (debounced), status/practitioner/prosthetist/rework/archive filters, overdue-only, column sorting, red "(en retard)", prototype empty-state wording, Ctrl+N
+- [x] JOB-07 — Dossier details page (`/jobs/:id`) with tags, archived banner and history
+- [x] JOB-08 — Archive / unarchive with confirmation and history; no deletion path exists
+- [x] HIST-02 — History timeline (local time, operator, message)
+- [x] HIST-03 — Historique page: paginated (50 per page), date/event/number/operator filters, opens the dossier
+- [x] TEAM-04 — Member dossier count opens the list filtered on that member, archived included
 ### IN PROGRESS
 - [ ] SET-07 — Shared widgets: `PageHeader`, `EmptyState`, `StatusTag` done; data table, confirm dialog, loading/error states, KPI card and bars come with the first pages that use them.
 
@@ -40,13 +47,13 @@ _Last updated: 2026-12-19_
 - [ ] _none_
 
 ### TODO (next up, in order)
-- [ ] JOB-05 … JOB-08, HIST-02, HIST-03, TEAM-04
+- [ ] Phase 4: DASH-01 … DASH-03 (JOB-09 remembered filters is P3, after the MVP)
 
 The full list is in `docs/DEVELOPMENT_TASKS.md`.
 
 ## Next task
 
-**JOB-05 — Dossier form**.
+**DASH-01 — Dashboard summary query** (Phase 4).
 
 ## Notes
 
@@ -72,6 +79,11 @@ You approved the plan ("auto approve") and asked me to go ahead with the recomme
 | Q12 | No dark mode in V1 (could be a later P3 task) | SET-05 |
 
 ## Checks performed
+
+Phase 3 (2026-12-19):
+- `dart format`: clean. `flutter analyze`: no issues.
+- `flutter test`: 190 tests passed, including full-app widget tests (create → details → edit → archive, unsaved-changes guard, history page, member filter, overdue filter and search) and `JobFormCubit` tests.
+- Test note: full-app widget tests disable the blinking cursor (`EditableText.debugDeterministicCursor`) so `pumpAndSettle` can finish.
 
 JOB-04 (2026-12-19): `flutter test test/features/jobs`: 43 tests passed (each validation, history wording, inactive member rules, archive).
 

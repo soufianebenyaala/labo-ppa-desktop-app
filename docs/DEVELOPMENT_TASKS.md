@@ -155,7 +155,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: inactive members excluded from new-assignment pickers (verified in JOB-05).
 - **Testing**: `TeamCubit` bloc tests; widget test for add/deactivate.
 
-### TEAM-04 — Member's associated dossiers · P2 · MVP
+### TEAM-04 — Member's associated dossiers · P2 · MVP · ✅ DONE
 - **Description**: from a member row, open the dossier list pre-filtered on that practitioner/prosthetist (active and archived).
 - **Dependencies**: TEAM-03, JOB-06.
 - **Files**: `f/team/presentation/**`, `lib/app/router/app_router.dart`.
@@ -219,28 +219,28 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: every prototype validation in analysis §8 enforced, plus uniqueness.
 - **Testing**: unit tests for each validation and for history produced.
 
-### JOB-05 — Dossier form (create/edit) · P0 · MVP
+### JOB-05 — Dossier form (create/edit) · P0 · MVP · ✅ DONE
 - **Description**: desktop form (dialog or side panel ≥ 720 px) with sections: identification, assignment, prothèse supérieure, prothèse inférieure, statut et dates, reprise. Inline errors, Ctrl+S to save, Esc to cancel, unsaved-changes guard.
 - **Dependencies**: JOB-04, TYPE-03, SET-07.
 - **Files**: `f/jobs/presentation/cubit/job_form_cubit.dart`, `f/jobs/presentation/widgets/job_form.dart`.
 - **Acceptance**: pre-fill identical to the prototype (next number, first active practitioner/prosthetist, first type as upper, status Reçu, today, today + 7).
 - **Testing**: `JobFormCubit` bloc tests; widget test for validation messages.
 
-### JOB-06 — Dossier list page · P0 · MVP
+### JOB-06 — Dossier list page · P0 · MVP · ✅ DONE
 - **Description**: table with prototype columns; search on number or patient (separate fields, accent-insensitive, debounced); filters status, practitioner, prosthetist (inactive members included in filters), rework (all/only/excluding), **overdue only**, **archived**; sort by reception date desc (column sorting); overdue in red; empty states with prototype wording.
 - **Dependencies**: JOB-03, SET-07.
 - **Files**: `f/jobs/presentation/bloc/job_list_bloc.dart`, `f/jobs/presentation/pages/jobs_page.dart`, widgets.
 - **Acceptance**: filters combine with AND; results update live after edits.
 - **Testing**: `JobListBloc` tests; repository filter tests.
 
-### JOB-07 — Dossier details page · P1 · MVP
+### JOB-07 — Dossier details page · P1 · MVP · ✅ DONE
 - **Description**: read view with all fields, status/rework tags, history timeline (HIST-02), actions Modifier, Archiver/Désarchiver.
 - **Dependencies**: JOB-05, HIST-02.
 - **Files**: `f/jobs/presentation/pages/job_details_page.dart`, `cubit/job_details_cubit.dart`.
 - **Acceptance**: route `/jobs/:id` works; archived dossiers clearly marked.
 - **Testing**: `JobDetailsCubit` tests.
 
-### JOB-08 — Archive and unarchive · P0 · MVP
+### JOB-08 — Archive and unarchive · P0 · MVP · ✅ DONE
 - **Description**: replaces prototype deletion (Q1: archive only). Confirmation dialog; sets `archived_at`; history `archived`/`unarchived`. Archived dossiers excluded from list, dashboard and default statistics, visible with the archive filter and in history.
 - **Dependencies**: JOB-03.
 - **Files**: `f/jobs/domain/usecases/archive_job.dart`, `unarchive_job.dart`, presentation.
@@ -265,14 +265,14 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: no update/delete API exists.
 - **Testing**: repository tests, ordering by `occurred_at`.
 
-### HIST-02 — History timeline widget · P1 · MVP
+### HIST-02 — History timeline widget · P1 · MVP · ✅ DONE
 - **Description**: newest first, "dd/MM/yyyy HH:mm – <operator>" then message (prototype L375); local time display.
 - **Dependencies**: HIST-01, SET-07.
 - **Files**: `f/history/presentation/widgets/history_timeline.dart`.
 - **Acceptance**: legacy imported entries displayed with their original text and time.
 - **Testing**: widget test.
 
-### HIST-03 — Global Historique page · P1 · MVP
+### HIST-03 — Global Historique page · P1 · MVP · ✅ DONE
 - **Description**: paginated table of all events with filters; click opens the dossier (including archived).
 - **Dependencies**: HIST-01, JOB-07.
 - **Files**: `f/history/presentation/**`.

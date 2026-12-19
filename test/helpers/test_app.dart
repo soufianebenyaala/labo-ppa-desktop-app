@@ -22,8 +22,12 @@ Future<AppDatabase> pumpFullApp(
   DateTime? now,
   FakeFileDialogs? fileDialogs,
   FakeFolderOpener? folderOpener,
+  Future<void> Function()? seed,
 }) async {
-  tester.view.physicalSize = const Size(1440, 900);
+  // A blinking cursor in a focused field would keep pumpAndSettle busy.
+  EditableText.debugDeterministicCursor = true;
+  addTearDown(() => EditableText.debugDeterministicCursor = false);
+  tester.view.physicalSize = const Size(1600, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final db = createTestDatabase();
@@ -43,9 +47,20 @@ Future<AppDatabase> pumpFullApp(
     await tester.pump(const Duration(seconds: 1));
     await resetDependencies();
   });
+  if (seed != null) {
+    await seed();
+  }
   await tester.pumpWidget(
     LaboPpaApp(router: createAppRouter(initialLocation: location)),
   );
   await tester.pumpAndSettle();
   return db;
+}
+
+/// Scrolls [finder] into view, then taps it.
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
 }

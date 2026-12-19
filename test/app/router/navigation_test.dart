@@ -13,10 +13,11 @@ Future<void> _pumpApp(WidgetTester tester, {String? initialLocation}) async {
     LaboPpaApp(
       router: createAppRouter(
         initialLocation: initialLocation,
-        pageFor: (d) =>
+        pageFor: (d, _) =>
             ComingSoonPage(title: d.label, plannedContent: d.plannedContent),
         shellScope: (shell) => shell,
         sidebarFooter: () => null,
+        subRoutes: (_) => const [],
       ),
     ),
   );

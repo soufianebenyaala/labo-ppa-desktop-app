@@ -15,7 +15,10 @@ import 'destination_pages.dart';
 /// [pageFor] builds each destination page; tests can replace it.
 GoRouter createAppRouter({
   String? initialLocation,
-  Widget Function(AppDestination destination) pageFor = buildDestinationPage,
+  Widget Function(AppDestination destination, GoRouterState state) pageFor =
+      buildDestinationPage,
+  List<RouteBase> Function(AppDestination destination) subRoutes =
+      buildSubRoutes,
   Widget Function(Widget shell) shellScope = buildShellScope,
   Widget? Function() sidebarFooter = buildSidebarFooter,
 }) {
@@ -39,8 +42,9 @@ GoRouter createAppRouter({
               path: destination.path,
               pageBuilder: (context, state) => NoTransitionPage<void>(
                 key: state.pageKey,
-                child: pageFor(destination),
+                child: pageFor(destination, state),
               ),
+              routes: subRoutes(destination),
             ),
         ],
       ),
