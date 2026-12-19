@@ -23,7 +23,8 @@ and offline: SQLite database (Drift), no network access, no account.
 - Dashboard and statistics (by status, practitioner, prosthetist, type,
   rework, overdue, date range on the reception date).
 - Operator selector: the current operator is written to history.
-- Versioned JSON backups, automatic daily copy with retention, restore with
+- Versioned JSON backups written automatically (at startup and after each
+  change, one file per day, with retention), restore with
   preview (merge or replace, transactional); import of the prototype's JSON.
 - Excel/CSV import with preview, validation, three modes, safety backup and
   undo; downloadable template.

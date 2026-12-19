@@ -5,97 +5,47 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/errors/result.dart';
-import '../../../../shared/models/ui_notice.dart';
-import '../../../settings/domain/repositories/settings_repository.dart';
+import '../../../../core/utils/clock.dart';
 import '../../domain/repositories/backup_repository.dart';
 import '../../domain/usecases/backup_use_cases.dart';
 
 final class BackupStatusState extends Equatable {
-  const BackupStatusState({
-    this.lastBackupAt,
-    this.isBackingUp = false,
-    this.dailyCopyError,
-    this.notice,
-  });
+  const BackupStatusState({this.lastCopyAt, this.dailyCopyError});
 
-  /// Last manual backup (UTC), shown as "Dernière sauvegarde".
-  final DateTime? lastBackupAt;
-  final bool isBackingUp;
+  /// When the automatic copy was last written in this session (UTC).
+  final DateTime? lastCopyAt;
 
-  /// Why the last automatic daily copy failed; `null` when it worked.
+  /// Why the last automatic copy failed; `null` when it worked.
   final String? dailyCopyError;
-  final UiNotice? notice;
-
-  BackupStatusState copyWith({
-    DateTime? lastBackupAt,
-    bool? isBackingUp,
-    String? Function()? dailyCopyError,
-    UiNotice? notice,
-  }) => BackupStatusState(
-    lastBackupAt: lastBackupAt ?? this.lastBackupAt,
-    isBackingUp: isBackingUp ?? this.isBackingUp,
-    dailyCopyError: dailyCopyError == null
-        ? this.dailyCopyError
-        : dailyCopyError(),
-    notice: notice ?? this.notice,
-  );
 
   @override
-  List<Object?> get props => [
-    lastBackupAt,
-    isBackingUp,
-    dailyCopyError,
-    notice,
-  ];
+  List<Object?> get props => [lastCopyAt, dailyCopyError];
 }
 
-/// App-wide backup state: the "Sauvegarder" button and the automatic daily
-/// copy (prototype L199). The copy is written at startup and again a few
-/// seconds after data changes. A failure is shown but never blocks work.
+/// App-wide automatic copy (prototype L199). The copy is written at startup
+/// and again a few seconds after data changes, so no manual "Sauvegarder"
+/// is needed. A failure is shown but never blocks work.
 class BackupStatusCubit extends Cubit<BackupStatusState> {
   BackupStatusCubit({
-    required this._settings,
     required this._backups,
-    required this._createBackup,
     required this._writeDailyCopy,
+    required this._clock,
     this.debounce = const Duration(seconds: 5),
   }) : super(const BackupStatusState());
 
-  final SettingsRepository _settings;
   final BackupRepository _backups;
-  final CreateManualBackup _createBackup;
   final WriteDailyCopy _writeDailyCopy;
+  final Clock _clock;
 
-  /// Quiet time after a change before the daily copy is rewritten.
+  /// Quiet time after a change before the copy is rewritten.
   final Duration debounce;
 
-  StreamSubscription<Object?>? _settingsSub;
   StreamSubscription<void>? _changesSub;
   Timer? _timer;
   Future<void>? _running;
   bool _copyAgain = false;
-  int _noticeId = 0;
 
   void start() {
-    _settingsSub = _settings.watch().listen(
-      (s) => emit(
-        BackupStatusState(
-          lastBackupAt: s.lastBackupAt,
-          isBackingUp: state.isBackingUp,
-          dailyCopyError: state.dailyCopyError,
-          notice: state.notice,
-        ),
-      ),
-      onError: (Object _) => emit(
-        state.copyWith(
-          notice: UiNotice(
-            'Impossible de lire la date de la dernière sauvegarde.',
-            id: ++_noticeId,
-            isError: true,
-          ),
-        ),
-      ),
-    );
     _changesSub = _backups.watchDataChanges().listen((_) {
       _timer?.cancel();
       _timer = Timer(debounce, () => unawaited(writeDailyCopy()));
@@ -121,49 +71,19 @@ class BackupStatusCubit extends Cubit<BackupStatusState> {
       if (isClosed) {
         return;
       }
-      emit(
-        state.copyWith(
-          dailyCopyError: () => switch (result) {
-            Success() => null,
-            Err(:final failure) => failureMessage(failure),
-          },
+      emit(switch (result) {
+        Success() => BackupStatusState(lastCopyAt: _clock.now()),
+        Err(:final failure) => BackupStatusState(
+          lastCopyAt: state.lastCopyAt,
+          dailyCopyError: failureMessage(failure),
         ),
-      );
+      });
     } while (_copyAgain);
-  }
-
-  /// "Sauvegarder": writes a complete backup file.
-  Future<void> backupNow() async {
-    if (state.isBackingUp) {
-      return;
-    }
-    emit(state.copyWith(isBackingUp: true));
-    final result = await _createBackup();
-    if (isClosed) {
-      return;
-    }
-    emit(
-      state.copyWith(
-        isBackingUp: false,
-        notice: switch (result) {
-          Success(value: final path) => UiNotice(
-            'Sauvegarde enregistrée : $path',
-            id: ++_noticeId,
-          ),
-          Err(:final failure) => UiNotice(
-            failureMessage(failure),
-            id: ++_noticeId,
-            isError: true,
-          ),
-        },
-      ),
-    );
   }
 
   @override
   Future<void> close() async {
     _timer?.cancel();
-    await _settingsSub?.cancel();
     await _changesSub?.cancel();
     return super.close();
   }

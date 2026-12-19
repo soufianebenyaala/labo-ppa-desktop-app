@@ -445,10 +445,6 @@ void main() {
     test('file names follow the prototype', () {
       final t = DateTime(2027, 1, 5, 7, 3);
       expect(
-        BackupFiles.manualName(t),
-        'sauvegarde-labo-ppa-2027-01-05-0703.json',
-      );
-      expect(
         BackupFiles.safetyName(merge: true, local: t),
         'labo-ppa-avant-ajout-2027-01-05-0703.json',
       );

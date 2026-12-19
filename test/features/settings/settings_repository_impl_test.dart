@@ -67,13 +67,11 @@ void main() {
     expect(settings.backupRetentionDays, 30);
   });
 
-  test('records backup folder and last backup time', () async {
+  test('records the backup folder', () async {
     await repository.setBackupFolder(r'D:\Sauvegardes');
-    await repository.recordBackup(DateTime.utc(2027, 1, 5, 17, 2));
 
     var settings = (await repository.load()).valueOrNull!;
     expect(settings.backupFolder, r'D:\Sauvegardes');
-    expect(settings.lastBackupAt, DateTime.utc(2027, 1, 5, 17, 2));
 
     await repository.setBackupFolder(null);
     settings = (await repository.load()).valueOrNull!;

@@ -24,43 +24,6 @@ final class BackupFolderResolver {
   }
 }
 
-/// "Sauvegarder": writes `sauvegarde-labo-ppa-<date>-<hhmm>.json` and
-/// records the time shown as "Dernière sauvegarde".
-final class CreateManualBackup {
-  const CreateManualBackup(
-    this._backups,
-    this._settings,
-    this._folder,
-    this._clock,
-    this._fileName,
-  );
-
-  final BackupRepository _backups;
-  final SettingsRepository _settings;
-  final BackupFolderResolver _folder;
-  final Clock _clock;
-  final String Function(DateTime local) _fileName;
-
-  Future<Result<String>> call() async {
-    final folder = await _folder();
-    if (folder case Err(:final failure)) {
-      return Result.failure(failure);
-    }
-    final now = _clock.now();
-    final written = await _backups.createBackup(
-      folder: folder.valueOrNull!,
-      fileName: _fileName(now.toLocal()),
-    );
-    if (written case Success()) {
-      final recorded = await _settings.recordBackup(now);
-      if (recorded case Err(:final failure)) {
-        return Result.failure(failure);
-      }
-    }
-    return written;
-  }
-}
-
 /// Automatic daily copy (prototype L199), kept for the configured days.
 final class WriteDailyCopy {
   const WriteDailyCopy(

@@ -10,7 +10,7 @@ entièrement **hors ligne** : toutes les données restent sur cet ordinateur.
   **Historique**, **Paramètres**.
 - En bas du menu, choisissez **qui travaille** (Chef ou un membre actif de
   l'équipe). Ce nom est enregistré dans l'historique de chaque modification.
-- Le bloc **Sauvegarde** affiche la date de la dernière sauvegarde.
+- En bas du menu, **Copie automatique** affiche l'heure de la dernière copie de vos données.
 
 ## 2. Première utilisation
 
@@ -79,17 +79,17 @@ pas être modifié ni effacé.
 
 ## 7. Sauvegarde et restauration
 
-- **Sauvegarder** (en bas à gauche) enregistre un fichier
-  `sauvegarde-labo-ppa-….json` dans `Documents\Labo PPA\Sauvegardes`
-  (dossier modifiable dans **Paramètres**).
-- Une **copie automatique** est faite chaque jour et après les
-  modifications ; elle est gardée 30 jours. Si elle échoue, un cadre rouge
-  l'indique avec un bouton **Réessayer**.
+- Il n'y a rien à faire : une **copie automatique** est enregistrée au
+  démarrage et quelques secondes après chaque modification, dans
+  `Documents\Labo PPA\Sauvegardes` (dossier modifiable dans
+  **Paramètres**). Un fichier par jour, `labo-ppa-copie-AAAA-MM-JJ.json`,
+  gardé 30 jours. L'heure de la dernière copie s'affiche en bas à gauche.
+- Si la copie échoue, un cadre rouge l'indique avec un bouton **Réessayer**.
 - **Paramètres → Restaurer une sauvegarde…** : choisissez le fichier, lisez
   l'aperçu, puis **Ajouter à mes données** ou **Remplacer toutes mes
   données** (double confirmation). Rien n'est modifié avant votre accord.
 
-Conseil : copiez régulièrement une sauvegarde sur une clé USB. Désinstaller
+Conseil : copiez régulièrement la dernière copie automatique sur une clé USB. Désinstaller
 l'application efface ses données (voir *INSTALLATION.md*, section 5).
 
 ## 8. Importer depuis Excel

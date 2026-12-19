@@ -5,7 +5,6 @@ import 'package:labo_ppa/core/database/app_database.dart';
 import 'package:labo_ppa/core/utils/app_paths.dart';
 import 'package:labo_ppa/core/utils/clock.dart';
 import 'package:labo_ppa/core/utils/id_generator.dart';
-import 'package:labo_ppa/features/backup/data/backup_files.dart';
 import 'package:labo_ppa/features/backup/data/backup_repository_impl.dart';
 import 'package:labo_ppa/features/backup/domain/entities/backup_preview.dart';
 import 'package:labo_ppa/features/backup/domain/usecases/backup_use_cases.dart';
@@ -67,16 +66,9 @@ void main() {
 
   group('BackupStatusCubit', () {
     BackupStatusCubit build() => BackupStatusCubit(
-      settings: settings,
       backups: backups,
-      createBackup: CreateManualBackup(
-        backups,
-        settings,
-        folder,
-        clock,
-        BackupFiles.manualName,
-      ),
       writeDailyCopy: WriteDailyCopy(backups, settings, folder, clock),
+      clock: clock,
       debounce: const Duration(milliseconds: 10),
     );
 
@@ -95,6 +87,7 @@ void main() {
       expect(daily.readAsStringSync(), isNot(before));
       expect(daily.readAsStringSync(), contains('PPA-0001'));
       expect(cubit.state.dailyCopyError, isNull);
+      expect(cubit.state.lastCopyAt, clock.now());
       await cubit.close();
     });
 
@@ -109,17 +102,6 @@ void main() {
       await settings.setBackupFolder(null);
       await cubit.writeDailyCopy();
       expect(cubit.state.dailyCopyError, isNull);
-      await cubit.close();
-    });
-
-    test('"Sauvegarder" writes a file and records the time', () async {
-      final cubit = build()..start();
-      await settle();
-      await cubit.backupNow();
-      await settle();
-      expect(cubit.state.notice!.isError, isFalse);
-      expect(cubit.state.notice!.message, contains('sauvegarde-labo-ppa-'));
-      expect(cubit.state.lastBackupAt, clock.now());
       await cubit.close();
     });
   });

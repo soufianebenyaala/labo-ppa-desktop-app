@@ -97,14 +97,16 @@ On one Windows PC (ideally a copy of a real lab PC):
 - [ ] The existing dossiers, team and history are still there.
 - [ ] *Paramètres → Application* shows the new version.
 - [ ] Create a dossier, close, reopen: it is still there.
-- [ ] *Sauvegarder* writes a file in `Documents\Labo PPA\Sauvegardes`.
+- [ ] After a change, today's `labo-ppa-copie-YYYY-MM-DD.json` appears in `Documents\Labo PPA\Sauvegardes`.
 - [ ] Export Excel, PDF and print once.
 - [ ] Wi-Fi off: everything above still works.
 
 ## 9. Deploy on each lab PC
 
-**Always first**: open the current version, click **Sauvegarder**, and copy
-the file to a USB key.
+**Always first**: open the current version and wait a few seconds until
+*Copie automatique* (bottom left) shows the current time. Copy today's
+`labo-ppa-copie-YYYY-MM-DD.json` from `Documents\Labo PPA\Sauvegardes` to a
+USB key.
 
 ### MSIX, normal update
 1. Close Labo PPA.
@@ -113,7 +115,7 @@ the file to a USB key.
 3. Start the app and check the dossiers are there.
 
 ### MSIX, certificate change (one time only)
-1. **Sauvegarder** in the old version, check the file exists.
+1. Open the old version, check today's automatic copy exists (see above).
 2. Uninstall the old version.
 3. Trust the new certificate if needed, install the new `labo_ppa.msix`.
 4. *Paramètres → Restaurer une sauvegarde…* → choose the file →
@@ -134,7 +136,7 @@ MSIX keeps its data in a private folder, the portable build in `%APPDATA%`.
 2. Reinstall the previous version (portable: put back the old folder; MSIX:
    uninstall then install the previous `.msix`).
 3. If the new version changed the database structure, the old version will
-   refuse the upgraded file. Restore from the backup made in §9
+   refuse the upgraded file. Restore from the automatic copy saved in §9
    (*Paramètres → Restaurer une sauvegarde… → Remplacer toutes mes
    données*), or put back `labo_ppa.before-v<N>.sqlite` renamed to
    `labo_ppa.sqlite` (portable build only, app closed).

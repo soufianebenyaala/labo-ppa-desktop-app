@@ -17,6 +17,4 @@ abstract interface class SettingsRepository {
 
   /// `null` restores the default folder.
   Future<Result<void>> setBackupFolder(String? path);
-
-  Future<Result<void>> recordBackup(DateTime at);
 }

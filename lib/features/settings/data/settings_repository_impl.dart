@@ -75,13 +75,6 @@ final class SettingsRepositoryImpl implements SettingsRepository {
     () => _put(SettingsKeys.backupFolder, path?.trim() ?? ''),
   );
 
-  @override
-  Future<Result<void>> recordBackup(DateTime at) => guardDatabase(
-    _logger,
-    'record backup',
-    () => _put(SettingsKeys.lastBackupAt, at.toUtc().toIso8601String()),
-  );
-
   Future<Result<void>> _putInt(
     String key,
     int value,

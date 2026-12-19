@@ -3,24 +3,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/date_formatting.dart';
-import '../../../../core/widgets/dialogs.dart';
 import '../cubit/backup_status_cubit.dart';
 
-/// Sidebar block: "Sauvegarder", the last backup time and, if the automatic
-/// daily copy failed, a warning with "Réessayer". Needs a
-/// [BackupStatusCubit] above it.
+/// Sidebar block: time of the last automatic copy and, if it failed, a
+/// warning with "Réessayer". Needs a [BackupStatusCubit] above it.
 class BackupPanel extends StatelessWidget {
   const BackupPanel({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<BackupStatusCubit, BackupStatusState>(
-      listenWhen: (a, b) => b.notice != null && a.notice != b.notice,
-      listener: (context, state) => showAppSnackBar(
-        context,
-        state.notice!.message,
-        isError: state.notice!.isError,
-      ),
+    return BlocBuilder<BackupStatusCubit, BackupStatusState>(
       builder: (context, state) {
         final cubit = context.read<BackupStatusCubit>();
         final muted = Theme.of(context).textTheme.labelSmall
@@ -36,17 +28,11 @@ class BackupPanel extends StatelessWidget {
               ),
               const SizedBox(height: 10),
             ],
-            OutlinedButton.icon(
-              onPressed: state.isBackingUp ? null : cubit.backupNow,
-              icon: const Icon(Icons.save_alt, size: 18),
-              label: Text(state.isBackingUp ? 'Sauvegarde…' : 'Sauvegarder'),
-            ),
-            const SizedBox(height: 4),
             Text(
-              state.lastBackupAt == null
-                  ? 'Dernière sauvegarde : aucune'
-                  : 'Dernière sauvegarde : '
-                        '${formatDateTime(state.lastBackupAt!)}',
+              state.lastCopyAt == null
+                  ? 'Copie automatique : en cours…'
+                  : 'Copie automatique : '
+                        '${formatDateTime(state.lastCopyAt!.toLocal())}',
               style: muted,
             ),
           ],

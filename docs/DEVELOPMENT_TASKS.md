@@ -404,7 +404,7 @@ Paths are relative to the repository root; `f/` = `lib/features/`.
 - **Acceptance**: deterministic output for identical data.
 - **Testing**: encode/decode round trip; checksum mismatch detected.
 
-### BAK-02 — Manual backup · P0 · MVP · ✅ DONE
+### BAK-02 — Manual backup · P0 · MVP · ✅ DONE · button removed 2026-12-19 at your request, the automatic copy replaces it (ADR-034)
 - **Description**: "Sauvegarder" (sidebar + Paramètres) writes `sauvegarde-labo-ppa-<date>-<hhmm>.json` to a chosen/default folder inside a read transaction; records `last_backup_at` shown in the UI ("Dernière sauvegarde : …").
 - **Dependencies**: BAK-01, DB-06.
 - **Files**: `f/backup/**`.

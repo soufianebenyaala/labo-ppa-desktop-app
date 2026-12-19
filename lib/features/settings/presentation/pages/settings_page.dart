@@ -119,12 +119,6 @@ class _SettingsContent extends StatelessWidget {
                       value: state.backupFolder,
                       note: settings.backupFolder == null ? 'par défaut' : null,
                     ),
-                    _InfoRow(
-                      label: 'Dernière sauvegarde',
-                      value: settings.lastBackupAt == null
-                          ? 'Aucune'
-                          : formatDateTime(settings.lastBackupAt!.toLocal()),
-                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,

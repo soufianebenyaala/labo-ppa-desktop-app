@@ -115,12 +115,13 @@ void main() {
     verify(() => cubit.apply(replace: false)).called(1);
   });
 
-  testWidgets('sidebar backup button and restore page from Paramètres', (
+  testWidgets('sidebar copy status and restore page from Paramètres', (
     tester,
   ) async {
     await pumpFullApp(tester, location: AppDestination.settings.path);
-    expect(find.text('Sauvegarder'), findsOneWidget);
-    expect(find.text('Dernière sauvegarde : aucune'), findsOneWidget);
+    // No manual button: the automatic copy is written at startup.
+    expect(find.text('Sauvegarder'), findsNothing);
+    expect(find.textContaining('Copie automatique : '), findsOneWidget);
 
     await tapVisible(tester, find.text('Restaurer une sauvegarde…'));
     expect(find.text('Restaurer une sauvegarde'), findsOneWidget);

@@ -16,10 +16,6 @@ abstract final class BackupFiles {
         '${two(local.hour)}${two(local.minute)}';
   }
 
-  /// `sauvegarde-labo-ppa-2027-01-05-1702.json`
-  static String manualName(DateTime local) =>
-      'sauvegarde-labo-ppa-${_stamp(local)}.json';
-
   /// `labo-ppa-copie-2027-01-05.json` (one per day, prototype L199).
   static String dailyName(LocalDate day) =>
       'labo-ppa-copie-${day.toIsoString()}.json';

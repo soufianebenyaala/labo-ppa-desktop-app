@@ -35,8 +35,7 @@ production supprimera cette étape (tâche PKG-03).
 |---|---|
 | Base de données | `labo_ppa.sqlite`, dans le dossier de données de l'application (chemin exact affiché dans *Paramètres → Base de données*) |
 | Journal technique | dossier `logs` à côté de la base |
-| Sauvegardes manuelles | `Documents\Labo PPA\Sauvegardes` (modifiable dans *Paramètres → Sauvegardes*) |
-| Copie automatique du jour | même dossier que les sauvegardes, `labo-ppa-copie-AAAA-MM-JJ.json`, conservée 30 jours par défaut |
+| Copie automatique | `Documents\Labo PPA\Sauvegardes\labo-ppa-copie-AAAA-MM-JJ.json`, une par jour, mise à jour après chaque modification, conservée 30 jours par défaut (dossier modifiable dans *Paramètres → Sauvegardes*) |
 
 > **Important – paquet MSIX.** Avec un paquet MSIX, Windows range le dossier
 > de données de l'application dans un espace privé au paquet
@@ -46,10 +45,11 @@ production supprimera cette étape (tâche PKG-03).
 
 ## 5. Avant de réinstaller, de désinstaller ou de changer d'ordinateur
 
-1. Ouvrir l'application et cliquer sur **Sauvegarder** (en bas à gauche).
-2. Vérifier dans *Documents\Labo PPA\Sauvegardes* que le fichier
-   `sauvegarde-labo-ppa-…json` est bien là. Le copier sur une clé USB si
-   vous changez d'ordinateur.
+1. Ouvrir l'application et attendre quelques secondes : en bas à gauche,
+   *Copie automatique* affiche l'heure actuelle.
+2. Vérifier dans *Documents\Labo PPA\Sauvegardes* que le fichier du jour
+   `labo-ppa-copie-AAAA-MM-JJ.json` est bien là. Le copier sur une clé USB
+   si vous changez d'ordinateur.
 3. Désinstaller ou réinstaller.
 4. Dans la nouvelle installation : *Paramètres → Restaurer une sauvegarde…*
    → choisir le fichier → **Remplacer toutes mes données**.
@@ -69,7 +69,7 @@ installation neuve, ou **Ajouter à mes données** pour fusionner.
 
 - [ ] Débrancher le réseau (Wi-Fi coupé) : l'application démarre et fonctionne.
 - [ ] Créer un dossier, fermer l'application, la rouvrir : le dossier est là.
-- [ ] *Sauvegarder* : un fichier apparaît dans `Documents\Labo PPA\Sauvegardes`.
+- [ ] Après une modification, le fichier `labo-ppa-copie-…json` du jour apparaît dans `Documents\Labo PPA\Sauvegardes`.
 - [ ] *Paramètres → Base de données* affiche le chemin et la taille de la base.
 - [ ] Testé sur Windows 10 : ☐  Testé sur Windows 11 : ☐
 
