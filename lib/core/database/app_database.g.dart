@@ -3055,14 +3055,29 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $JobsTable jobs = $JobsTable(this);
   late final $JobHistoryTable jobHistory = $JobHistoryTable(this);
-  late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final Trigger jobHistoryNoUpdate = Trigger(
+    'CREATE TRIGGER job_history_no_update BEFORE UPDATE ON job_history BEGIN SELECT RAISE (ABORT, \'job_history is append-only\'); END',
+    'job_history_no_update',
+  );
+  late final Trigger jobHistoryNoDelete = Trigger(
+    'CREATE TRIGGER job_history_no_delete BEFORE DELETE ON job_history BEGIN SELECT RAISE (ABORT, \'job_history is append-only\'); END',
+    'job_history_no_delete',
+  );
+  late final Index idxJobHistoryJobOccurred = Index(
+    'idx_job_history_job_occurred',
+    'CREATE INDEX idx_job_history_job_occurred ON job_history (job_id, occurred_at)',
+  );
+  late final Index idxJobHistoryOccurred = Index(
+    'idx_job_history_occurred',
+    'CREATE INDEX idx_job_history_occurred ON job_history (occurred_at)',
+  );
+  late final Index idxJobHistoryEventType = Index(
+    'idx_job_history_event_type',
+    'CREATE INDEX idx_job_history_event_type ON job_history (event_type)',
+  );
   late final Index idxTeamMembersRoleActiveName = Index(
     'idx_team_members_role_active_name',
     'CREATE INDEX idx_team_members_role_active_name ON team_members (role, is_active, full_name)',
-  );
-  late final Index idxProsthesisTypesActiveOrder = Index(
-    'idx_prosthesis_types_active_order',
-    'CREATE INDEX idx_prosthesis_types_active_order ON prosthesis_types (is_active, sort_order)',
   );
   late final Index idxJobsStatus = Index(
     'idx_jobs_status',
@@ -3092,18 +3107,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_jobs_needs_rework',
     'CREATE INDEX idx_jobs_needs_rework ON jobs (needs_rework)',
   );
-  late final Index idxJobHistoryJobOccurred = Index(
-    'idx_job_history_job_occurred',
-    'CREATE INDEX idx_job_history_job_occurred ON job_history (job_id, occurred_at)',
+  late final Index idxProsthesisTypesActiveOrder = Index(
+    'idx_prosthesis_types_active_order',
+    'CREATE INDEX idx_prosthesis_types_active_order ON prosthesis_types (is_active, sort_order)',
   );
-  late final Index idxJobHistoryOccurred = Index(
-    'idx_job_history_occurred',
-    'CREATE INDEX idx_job_history_occurred ON job_history (occurred_at)',
-  );
-  late final Index idxJobHistoryEventType = Index(
-    'idx_job_history_event_type',
-    'CREATE INDEX idx_job_history_event_type ON job_history (event_type)',
-  );
+  late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3113,9 +3121,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     prosthesisTypes,
     jobs,
     jobHistory,
-    appSettings,
+    jobHistoryNoUpdate,
+    jobHistoryNoDelete,
+    idxJobHistoryJobOccurred,
+    idxJobHistoryOccurred,
+    idxJobHistoryEventType,
     idxTeamMembersRoleActiveName,
-    idxProsthesisTypesActiveOrder,
     idxJobsStatus,
     idxJobsPractitioner,
     idxJobsProsthetist,
@@ -3123,10 +3134,26 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxJobsExpectedDeliveryDate,
     idxJobsArchivedAt,
     idxJobsNeedsRework,
-    idxJobHistoryJobOccurred,
-    idxJobHistoryOccurred,
-    idxJobHistoryEventType,
+    idxProsthesisTypesActiveOrder,
+    appSettings,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'job_history',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'job_history',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
+  ]);
   @override
   DriftDatabaseOptions get options =>
       const DriftDatabaseOptions(storeDateTimeAsText: true);

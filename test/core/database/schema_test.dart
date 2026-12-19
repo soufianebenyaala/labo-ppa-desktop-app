@@ -25,8 +25,8 @@ Future<String> _insertMember(
 Future<String> _insertType(
   AppDatabase db, {
   String id = 't1',
-  String label = 'PPA résine',
-  String normalized = 'ppa resine',
+  String label = 'Type de test',
+  String normalized = 'type de test',
 }) async {
   await db.customStatement(
     'INSERT INTO prosthesis_types (id, label, normalized_label, is_active, '
@@ -381,7 +381,7 @@ void main() {
       () async {
         await _insertType(db);
         await expectLater(
-          _insertType(db, id: 't2', label: 'PPA Résine'),
+          _insertType(db, id: 't2', label: 'Typé de Test'),
           throwsConstraintViolation,
         );
       },
@@ -425,10 +425,12 @@ void main() {
             ),
           );
 
-      await put('next_dossier_sequence', '1');
-      await put('next_dossier_sequence', '8');
+      await put('test_key', '1');
+      await put('test_key', '8');
 
-      final rows = await db.select(db.appSettings).get();
+      final rows = await (db.select(
+        db.appSettings,
+      )..where((s) => s.key.equals('test_key'))).get();
       expect(rows.single.value, '8');
       await expectLater(put(' ', 'x'), throwsConstraintViolation);
     });
